@@ -1,0 +1,16 @@
+target/
+*.class
+bin/
+.settings/
+.classpath
+.project
+
+# VS Code configs: giữ lại file cấu hình chung, bỏ rác cache
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+.DS_Store
+Thumbs.db
+*.log
