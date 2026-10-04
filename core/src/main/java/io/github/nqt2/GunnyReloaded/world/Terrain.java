@@ -25,7 +25,7 @@ public class Terrain {
 
         terrainTexture = new Texture(pixmap);
     }
-    public void draw(SpriteBatch batch){
+    public void render(SpriteBatch batch){
         batch.draw(terrainTexture,0,0);
     }
 
