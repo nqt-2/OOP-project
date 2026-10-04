@@ -1,5 +1,7 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 
@@ -20,11 +22,12 @@ public class Projectile {
     // Trạng thái & Hiển thị
     private boolean isDestroyed = false;
     private float lifeTime = 7.0f;
+    private TextureRegion textureRegion; // Mượn ảnh từ AssetManager/Screen
 
     // Khai báo một biến tạm ở cấp độ Class (Field) để tái sử dụng, tránh tạo object mới mỗi frame
     private final Vector2 oldPos = new Vector2();
 
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce) {
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, TextureRegion textureRegion) {
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
@@ -34,6 +37,9 @@ public class Projectile {
         float vy = (float) (power*Math.sin(rad));
 
         this.velocity = new Vector2(vx, vy);
+
+        this.textureRegion = textureRegion;
+
     }
     public void update(float dt) {
         if(isDestroyed) return;
@@ -56,7 +62,36 @@ public class Projectile {
         position.y += velocity.y * dt;
 
     }
+    // Thêm hàm này vào trong class Projectile
+    public void render(SpriteBatch batch) {
+        if (isDestroyed || textureRegion == null) return;
+
+        float width = 16f;  // Chiều rộng viên đạn
+        float height = 16f; // Chiều cao viên đạn
+
+        // Tính góc xoay (độ) của viên đạn dựa trên vector vận tốc hiện tại
+        float rotation = velocity.angleDeg(); 
+
+        // Vẽ đạn có tâm nằm đúng tại vị trí (position.x, position.y) và xoay theo hướng bay
+        batch.draw(
+        textureRegion,
+        position.x - width / 2f,  // Đặt tâm đạn vào vị trí position.x
+        position.y - height / 2f, // Đặt tâm đạn vào vị trí position.y
+        width / 2f, height / 2f,  // Gốc xoay (Origin) nằm ở chính giữa viên đạn
+        width, height,            // Kích thước hiển thị
+        1f, 1f,                   // Tỉ lệ Co/Giãn (Scale)
+        rotation                  // Góc xoay
+        );
+    }
+    
     public void destroyProjectile(){
         isDestroyed = true;
     }
+
+    // Getters
+    public Vector2 getPosition() { return position; }
+    public Vector2 getOldPos() { return oldPos; }
+    public boolean isDestroyed() { return isDestroyed; }
+    public int getExplosionRadius() { return explosionRadius; }
+    public int getDamage() { return damage; }
 }

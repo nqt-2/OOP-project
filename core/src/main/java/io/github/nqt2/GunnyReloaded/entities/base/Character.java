@@ -22,10 +22,8 @@ public abstract class Character {
     //protected int maxStamina, currentStamina;
     protected float shootAngle = 30f; 
 
-    protected TextureRegion textureRegion; // Mượn ảnh từ AssetManager/Screen
-
     // Constructor nhận width và height linh hoạt để định hình Hitbox khác nhau
-    public Character(float startX, float startY, float width, float height, int maxHp, TextureRegion textureRegion) {
+    public Character(float startX, float startY, float width, float height, int maxHp) {
         this.position = new Vector2(startX, startY);
         this.velocity = new Vector2(0, 0);
         this.bounds = new Rectangle(startX, startY, width, height); // Hitbox tùy biến ở đây
@@ -34,7 +32,6 @@ public abstract class Character {
         this.currentHp = maxHp;
         //this.maxStamina = 100;
         //this.currentStamina = maxStamina;
-        this.textureRegion = textureRegion;
     }
 
     public void update(float dt, float gravity) {
@@ -52,7 +49,7 @@ public abstract class Character {
         velocity.x = 0; // Ma sát dừng lại
     }
 
-    public void render(SpriteBatch batch) {
+    
         // Xử lý lật mặt Trái/Phải dựa trên hướng di chuyển
         //if (velocity.x < 0 && isFacingRight) {
         //    textureRegion.flip(true, false);
@@ -61,10 +58,17 @@ public abstract class Character {
         //    textureRegion.flip(true, false);
         //    isFacingRight = true;
         //}
-
-        // Vẽ nhân vật theo đúng kích thước Hitbox của chính nó
-        batch.draw(textureRegion, position.x, position.y, bounds.width, bounds.height);
+    
+    // Cách 1: Truyền frame ảnh động trực tiếp vào render
+    public void render(SpriteBatch batch, TextureRegion currentFrame) {
+        batch.draw(currentFrame, position.x, position.y, bounds.width, bounds.height);
     }
+
+    // Cách 2: Hoặc Character tự quản lý các tập Animation
+    //public void render(SpriteBatch batch, float stateTime) {
+    //    TextureRegion currentFrame = getAnimationForState(currentState).getKeyFrame(stateTime, true);
+    //    batch.draw(currentFrame, position.x, position.y, bounds.width, bounds.height);
+    //}
 
     // Các hàm tương tác API chung
     public void move(float speed) {
