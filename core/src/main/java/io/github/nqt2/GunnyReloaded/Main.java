@@ -14,6 +14,12 @@ public class Main extends Game {
     private Terrain terrain;
     private SpriteBatch terrainBatch;
 
+    public void map_rendering(){
+        terrainBatch.begin();
+        terrain.render(terrainBatch);
+        terrainBatch.end();
+    }
+    
     @Override
     public void create() {
         batch = new SpriteBatch();
@@ -25,9 +31,7 @@ public class Main extends Game {
     @Override
     public void render() {
         //super.render();
-        terrainBatch.begin();
-        terrain.render(terrainBatch);
-        terrainBatch.end();
+        map_rendering();
     }
 
     @Override
