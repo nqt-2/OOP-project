@@ -17,6 +17,7 @@ public class Terrain {
         this.terrainTexture = new Texture(pixmap);
         this.mapWidth = Gdx.graphics.getWidth();
         this.mapHeight = Gdx.graphics.getHeight();
+        System.out.println("Width: " + mapWidth + " Height: " + mapHeight);
     }
     
     public boolean isSolid(float x, float y){

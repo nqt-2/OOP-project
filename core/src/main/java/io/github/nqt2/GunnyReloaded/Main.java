@@ -19,7 +19,7 @@ public class Main extends Game {
         terrain.render(terrainBatch);
         terrainBatch.end();
     }
-    
+
     @Override
     public void create() {
         batch = new SpriteBatch();
