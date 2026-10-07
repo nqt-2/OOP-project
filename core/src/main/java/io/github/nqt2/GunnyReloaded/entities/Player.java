@@ -10,7 +10,7 @@ public class Player extends Character {
     
     private final float moveSpeed = 100f;   // Tốc độ di chuyển
     private final float angleSpeed = 45f;   // Tốc độ quay góc (45 độ / giây)
-    TextureRegion playerSkin;
+    
 
     public Player(float x, float y) {
         

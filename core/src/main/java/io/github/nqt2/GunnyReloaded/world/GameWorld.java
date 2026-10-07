@@ -1,19 +1,32 @@
 package io.github.nqt2.GunnyReloaded.world;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Texture;
 
-import io.github.nqt2.GunnyReloaded.entities.Projectile;
+import io.github.nqt2.GunnyReloaded.entities.Player;
 
 public class GameWorld {
-    //private Terrain terrain;
-    //private Player player;
+    private Terrain terrain;
+    private Player player;
+    private Texture playerSkin;
 
+    public GameWorld(String playerSkinPath){
+        terrain = new Terrain("test_map-removebg.png");
+        player = new Player(0, 0);
+        playerSkin = new Texture(playerSkinPath);
+    }
 
     public void render(SpriteBatch batch){
-        //chua render dc vi` chua co' class
-        /*terrain.render(batch);
-        player.render(batch);
+        
+        terrain.render(batch);
+        player.render(batch, playerSkin);
 
-        for (Projectile p: projectiles) p.render(batch);*/
+    }
+
+    public void dispose(){
+        terrain.dispose();
+        playerSkin.dispose();
+        System.err.println("GameWorld disposed!");
     }
 }
