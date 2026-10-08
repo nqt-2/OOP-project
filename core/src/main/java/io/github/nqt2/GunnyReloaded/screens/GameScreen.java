@@ -58,15 +58,21 @@ public class GameScreen extends ScreenAdapter {
 
      @Override 
     public void render(float delta){
+        // 1. Xóa màn hình nền
         ScreenUtils.clear(Color.LIGHT_GRAY);
+
+        // 2. Cập nhật và áp dụng ma trận camera từ Viewport của thế giới game
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
+        // 3. Vẽ thế giới game (Sử dụng batch của game)
         game.getbatch().begin();
         gameWorld.render(game.getbatch());
-        stage.act(Gdx.graphics.getDeltaTime());
-        stage.draw();
         game.getbatch().end();
+
+        // 4. Cập nhật logic và vẽ UI/Stage (NẰM NGOÀI khối begin/end ở trên)
+        stage.act(delta);
+        stage.draw();
     }
 
     @Override 
