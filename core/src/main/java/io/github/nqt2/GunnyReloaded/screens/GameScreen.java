@@ -1,28 +1,59 @@
 package io.github.nqt2.GunnyReloaded.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
 
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 
 public class GameScreen extends ScreenAdapter {
+    //attributes gom: nhung thu can dung trong screen va nhung thu can dc dispose
+
     private final Main game;
-    private FitViewport viewport;
-    GameWorld gameWorld;
+    private StretchViewport viewport;
+    private GameWorld gameWorld;
+    private Stage stage;
+    private Skin returnButtonSkin;
 
     public GameScreen(Main tgame){
         game = tgame;
-        viewport = new FitViewport(1080, 720);
+        viewport = new StretchViewport(1080, 720);
         gameWorld = new GameWorld("playerSkin.png");
+
+        stage = new Stage(viewport);
+        Gdx.input.setInputProcessor(stage);
+
+        Table table = new Table();
+        table.setFillParent(true);
+
+        stage.addActor(table);
+
+        returnButtonSkin = new Skin(Gdx.files.internal("returnButtonSkin.json"));
+        Button returnButton = new Button(returnButtonSkin);
+        table.add(returnButton).expand().top().right().width(50).height(50);
+
+        returnButton.addListener(new ChangeListener() {
+            @Override 
+            public void changed(ChangeEvent event, Actor actor){
+                game.toMenu();
+            }
+        });
     }
 
     @Override 
     public void resize(int width, int height){
         if (width == 0 || height == 0) return;
         viewport.update(width, height, true);
+        
     }
 
      @Override 
@@ -33,11 +64,15 @@ public class GameScreen extends ScreenAdapter {
         
         game.getbatch().begin();
         gameWorld.render(game.getbatch());
+        stage.act(Gdx.graphics.getDeltaTime());
+        stage.draw();
         game.getbatch().end();
     }
 
     @Override 
     public void dispose(){
+        stage.dispose();
+        returnButtonSkin.dispose();
         gameWorld.dispose();
     }
 }

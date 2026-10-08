@@ -4,25 +4,49 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
 
 import io.github.nqt2.GunnyReloaded.Main;
 
 public class MainMenuScreen extends ScreenAdapter{
+    //attributes gom: nhung thu can dung trong screen va nhung thu can dc dispose
+
     private final Main game;
     private Texture menuScreenBackground;
-    private FitViewport viewport;
+    private StretchViewport viewport;
     private Skin playButtonSkin;
+    private Stage stage;
 
-    public MainMenuScreen(Main game){
-        this.game = game;
-        viewport = new FitViewport(16, 12);
+
+    public MainMenuScreen(Main game1){
+        this.game = game1;
+        viewport = new StretchViewport(108, 72);
         menuScreenBackground = new Texture("demomenu_removebg.png");
         playButtonSkin = new Skin(Gdx.files.internal("playButtonSkin.json"));
-        
+        stage = new Stage(viewport);
+        Gdx.input.setInputProcessor(stage);
+
+        Table table = new Table();
+        table.setFillParent(true);
+
+        stage.addActor(table);
+
+        Button playButton = new Button(playButtonSkin);
+        table.add(playButton).expand().center().width(30).height(13);
+
+        playButton.addListener(new ChangeListener() {
+            @Override 
+            public void changed(ChangeEvent event, Actor actor){
+                game.toGameScreen();
+            }
+        });
     }
 
     @Override 
@@ -39,12 +63,16 @@ public class MainMenuScreen extends ScreenAdapter{
         
         game.getbatch().begin();
         game.getbatch().draw(menuScreenBackground, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
+        stage.act(Gdx.graphics.getDeltaTime());
+        stage.draw();
         game.getbatch().end();
     }
 
     @Override 
     public void dispose(){
         menuScreenBackground.dispose();
+        stage.dispose();
+        playButtonSkin.dispose();
         System.out.println("screen dispose succeeded");
     }
 }

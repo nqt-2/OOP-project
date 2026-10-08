@@ -10,11 +10,14 @@ import io.github.nqt2.GunnyReloaded.screens.MainMenuScreen;
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {
     private SpriteBatch batch;
+    private MainMenuScreen menuScreen;
+    private GameScreen gameScreen;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
-        this.setScreen(new GameScreen(this));
+        menuScreen = new MainMenuScreen(this);
+        this.setScreen(menuScreen);
     }
 
     @Override
@@ -25,10 +28,25 @@ public class Main extends Game {
     @Override
     public void dispose() {
         batch.dispose();
-        super.dispose();
+        if (gameScreen != null) gameScreen.dispose();
+        if (menuScreen != null) menuScreen.dispose();
     }
 
     public SpriteBatch getbatch(){
         return batch;
+    }
+
+    public boolean toGameScreen(){
+        boolean creatednew = false;
+        if (gameScreen == null){
+            gameScreen = new GameScreen(this);
+            creatednew = true;
+        }
+        setScreen(gameScreen);
+        return creatednew;
+    }
+
+    public void toMenu(){
+        setScreen(menuScreen);
     }
 }

@@ -1,6 +1,6 @@
 package io.github.nqt2.GunnyReloaded.world;
 
-import com.badlogic.gdx.Gdx;
+
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.Texture;
 
@@ -13,7 +13,7 @@ public class GameWorld {
 
     public GameWorld(String playerSkinPath){
         terrain = new Terrain("test_map-removebg.png");
-        player = new Player(0, 0);
+        player = new Player(50, 500);
         playerSkin = new Texture(playerSkinPath);
     }
 
@@ -27,6 +27,6 @@ public class GameWorld {
     public void dispose(){
         terrain.dispose();
         playerSkin.dispose();
-        System.err.println("GameWorld disposed!");
+        
     }
 }
