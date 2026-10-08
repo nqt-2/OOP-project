@@ -17,7 +17,13 @@ public class Terrain {
         this.terrainTexture = new Texture(pixmap);
         this.mapWidth = Gdx.graphics.getWidth();
         this.mapHeight = Gdx.graphics.getHeight();
-        System.out.println("Width: " + mapWidth + " Height: " + mapHeight);
+    }
+
+    public Terrain(int width, int height){
+        this.pixmap = new Pixmap(Gdx.files.internal("test_map-removebg.png"));
+        this.terrainTexture = new Texture(pixmap);
+        this.mapWidth = width;
+        this.mapHeight = height;
     }
     
     public boolean isSolid(float x, float y){
@@ -29,12 +35,12 @@ public class Terrain {
         return alpha > 0;
     }
     public void render(SpriteBatch batch){
-        batch.draw(terrainTexture,0,0);
+        batch.draw(terrainTexture,0,0,mapWidth,mapHeight);
     }
 
     public void dispose(){
         pixmap.dispose();
         terrainTexture.dispose();
+        System.out.println("Terrain disposed!");
     }
 }
-

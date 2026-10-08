@@ -1,7 +1,7 @@
 package io.github.nqt2.GunnyReloaded.entities.base;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
@@ -60,7 +60,7 @@ public abstract class Character {
         //}
     
     // Cách 1: Truyền frame ảnh động trực tiếp vào render
-    public void render(SpriteBatch batch, TextureRegion currentFrame) {
+    public void render(SpriteBatch batch, Texture currentFrame) {
         batch.draw(currentFrame, position.x, position.y, bounds.width, bounds.height);
     }
 

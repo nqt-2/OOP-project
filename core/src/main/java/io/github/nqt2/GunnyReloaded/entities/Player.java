@@ -2,12 +2,15 @@ package io.github.nqt2.GunnyReloaded.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 
 public class Player extends Character {
     
     private final float moveSpeed = 100f;   // Tốc độ di chuyển
     private final float angleSpeed = 45f;   // Tốc độ quay góc (45 độ / giây)
+    
 
     public Player(float x, float y) {
         
