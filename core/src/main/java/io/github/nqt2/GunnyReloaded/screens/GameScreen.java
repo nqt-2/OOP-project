@@ -21,7 +21,7 @@ public class GameScreen extends ScreenAdapter {
     private final Main game;
     private StretchViewport viewport;
     private GameWorld gameWorld;
-    private Stage stage;
+    private Stage stagegame;
     private Skin returnButtonSkin;
 
     public GameScreen(Main tgame){
@@ -29,13 +29,12 @@ public class GameScreen extends ScreenAdapter {
         viewport = new StretchViewport(1080, 720);
         gameWorld = new GameWorld("playerSkin.png");
 
-        stage = new Stage(viewport);
-        Gdx.input.setInputProcessor(stage);
+        stagegame = new Stage(viewport);
 
         Table table = new Table();
         table.setFillParent(true);
 
-        stage.addActor(table);
+        stagegame.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
@@ -64,15 +63,21 @@ public class GameScreen extends ScreenAdapter {
         
         game.getbatch().begin();
         gameWorld.render(game.getbatch());
-        stage.act(Gdx.graphics.getDeltaTime());
-        stage.draw();
+        stagegame.act(Gdx.graphics.getDeltaTime());
+        stagegame.draw();
         game.getbatch().end();
     }
 
     @Override 
     public void dispose(){
-        stage.dispose();
+        stagegame.dispose();
         returnButtonSkin.dispose();
         gameWorld.dispose();
+        System.out.println("gamescreen disposed!");
+    }
+
+    @Override 
+    public void show(){
+        Gdx.input.setInputProcessor(stagegame);
     }
 }
