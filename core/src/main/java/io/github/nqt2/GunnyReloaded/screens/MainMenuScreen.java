@@ -31,7 +31,6 @@ public class MainMenuScreen extends ScreenAdapter{
         menuScreenBackground = new Texture("demomenu_removebg.png");
         playButtonSkin = new Skin(Gdx.files.internal("playButtonSkin.json"));
         stage = new Stage(viewport);
-        Gdx.input.setInputProcessor(stage);
 
         Table table = new Table();
         table.setFillParent(true);
@@ -73,6 +72,11 @@ public class MainMenuScreen extends ScreenAdapter{
         menuScreenBackground.dispose();
         stage.dispose();
         playButtonSkin.dispose();
-        System.out.println("screen dispose succeeded");
+        System.out.println("menuscreen disposed!");
+    }
+
+    @Override 
+    public void show(){
+        Gdx.input.setInputProcessor(stage);
     }
 }
