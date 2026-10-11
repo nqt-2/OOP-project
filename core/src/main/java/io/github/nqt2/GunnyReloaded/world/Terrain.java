@@ -42,7 +42,8 @@ public class Terrain {
     public void generateCollisionMask(){
         for(int i = 0; i < mapWidth; i++){
             for(int j = 0; j < mapHeight; j++){
-                int py = mapHeight - 1 - j;
+                int py = mapHeight - 1 - 
+                j;
                 int pixelColor = pixmap.getPixel(i, py);
                 int alpha = pixelColor & 0x000000ff;
                 collisionMask[i][j] = (alpha > 0);
