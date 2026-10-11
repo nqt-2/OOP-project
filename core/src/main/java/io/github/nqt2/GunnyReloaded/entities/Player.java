@@ -2,7 +2,6 @@ package io.github.nqt2.GunnyReloaded.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 

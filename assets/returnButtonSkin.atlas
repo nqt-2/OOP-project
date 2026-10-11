@@ -1,0 +1,41 @@
+
+returnButtonSkin.png
+size: 1024, 1024
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+return button down
+  rotate: false
+  xy: 1, 133
+  size: 416, 438
+  orig: 416, 438
+  offset: 0, 0
+  index: -1
+return button down 3
+  rotate: false
+  xy: 1, 1
+  size: 133, 130
+  orig: 133, 130
+  offset: 0, 0
+  index: -1
+return button down 4
+  rotate: false
+  xy: 419, 441
+  size: 110, 130
+  orig: 110, 130
+  offset: 0, 0
+  index: -1
+return button over
+  rotate: false
+  xy: 419, 573
+  size: 416, 438
+  orig: 416, 438
+  offset: 0, 0
+  index: -1
+return button up
+  rotate: false
+  xy: 1, 573
+  size: 416, 438
+  orig: 416, 438
+  offset: 0, 0
+  index: -1

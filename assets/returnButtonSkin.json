@@ -1,0 +1,9 @@
+{
+"com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle": {
+	"default": {
+		"up": "return button up",
+		"down": "return button down 4",
+		"over": "return button over"
+	}
+}
+}
