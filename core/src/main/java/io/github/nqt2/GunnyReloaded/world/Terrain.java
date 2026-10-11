@@ -41,6 +41,6 @@ public class Terrain {
     public void dispose(){
         pixmap.dispose();
         terrainTexture.dispose();
-        System.out.println("Terrain disposed!");
+        Gdx.app.log(this.getClass().getSimpleName(), "Terrain disposed!");
     }
 }

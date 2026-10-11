@@ -72,7 +72,7 @@ public class MainMenuScreen extends ScreenAdapter{
         menuScreenBackground.dispose();
         stage.dispose();
         playButtonSkin.dispose();
-        System.out.println("menuscreen disposed!");
+        Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
     }
 
     @Override 

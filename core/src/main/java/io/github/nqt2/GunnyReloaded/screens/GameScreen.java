@@ -79,7 +79,7 @@ public class GameScreen extends ScreenAdapter {
         stagegame.dispose();
         returnButtonSkin.dispose();
         gameWorld.dispose();
-        System.out.println("gamescreen disposed!");
+        Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 
     @Override 
