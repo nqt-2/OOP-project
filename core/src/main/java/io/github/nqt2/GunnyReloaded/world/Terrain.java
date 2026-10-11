@@ -40,14 +40,23 @@ public class Terrain {
         return collisionMask[px][py];
     }
 
+    public void render(SpriteBatch batch) {
+        // 1. Vẽ nền phía sau cùng
+        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight);
+
+        // 2. Vẽ địa hình đè lên (Những chỗ Alpha = 0 sẽ nhìn xuyên ra Background)
+        batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
+    }
+
 
     public void generateCollisionMask(){
+        collisionMask = new boolean[mapWidth][mapHeight];
+
         for(int i = 0; i < mapWidth; i++){
             for(int j = 0; j < mapHeight; j++){
-                int py = mapHeight - 1 - 
-                j;
-                int pixelColor = pixmap.getPixel(i, py);
-                int alpha = pixelColor & 0x000000ff;
+                int pixelColor = pixmap.getPixel(i, j);
+                int alpha = pixelColor & 0xFF; // Lấy kênh Alpha (8 bit thấp)
+                // Nếu alpha > 0 (không trong suốt) thì coi là có đất cứng (địa hình)
                 collisionMask[i][j] = (alpha > 0);
             }
         }
@@ -55,9 +64,11 @@ public class Terrain {
 
     /**
      * Hàm phá hủy địa hình (tạo hố nổ hình tròn giống Gunny)
-     * Đã tối ưu hóa thuật toán Bounding Box và cơ chế Blending phần cứng.
+     * @param gameX Tọa độ X tâm nổ trong thế giới game
+     * @param gameY Tọa độ Y tâm nổ trong thế giới game
+     * @param radius Bán kính vụ nổ
      */
-    
+    /*
     public void destroyTerrain(float gameX, float gameY, int radius) {
         // Chuyển tâm nổ sang hệ tọa độ của Pixmap
         int centerX = (int) gameX;
@@ -72,9 +83,6 @@ public class Terrain {
         int radiusSq = radius * radius; // Dùng bình phương bán kính để tối ưu phép tính khoảng cách
         boolean terrainChanged = false;
 
-        // TỐI ƯU CPU: Tắt hòa trộn trên Pixmap TRƯỚC KHI xử lý mảng dữ liệu
-        pixmap.setBlending(Pixmap.Blending.None);
-
         // 1. Quét qua vùng hộp bao quanh để xóa pixel trên Pixmap và cập nhật Mask
         for (int x = startX; x <= endX; x++) {
             for (int y = startY; y <= endY; y++) {
@@ -86,6 +94,7 @@ public class Terrain {
                 if ((dx * dx + dy * dy) <= radiusSq) {
                     if (collisionMask[x][y]) { // Chỉ xử lý nếu ô này đang có đất
                         // Xóa pixel trên Pixmap (đặt màu về hoàn toàn trong suốt)
+                        pixmap.setBlending(Pixmap.Blending.None); // Tắt chế độ hòa trộn để đè đứt đuôi màu cũ
                         pixmap.drawPixel(x, y, 0x00000000); 
                         
                         // Cập nhật mask va chạm thành rỗng
@@ -96,16 +105,16 @@ public class Terrain {
             }
         }
 
-        // Khôi phục lại trạng thái trộn mặc định cho Pixmap
-        pixmap.setBlending(Pixmap.Blending.SourceOver);
-
-        // 2. TỐI ƯU GPU: Đồng bộ dữ liệu hình ảnh lên Card đồ họa
+        // 2. KỸ THUẬT TỐI ƯU: Chỉ đẩy phần ảnh bị thay đổi lên GPU thay vì load lại toàn bộ
         if (terrainChanged) {
-            // Chỉ giữ lại duy nhất dòng này để nạp dữ liệu pixel đã đục lỗ lên GPU
-            terrainTexture.draw(pixmap, 0, 0); 
+            int updateWidth = endX - startX + 1;
+            int updateHeight = endY - startY + 1;
+            
+            // Hàm vẽ một phần nhỏ pixmap đè lên texture hiện tại trên card màn hình
+            terrainTexture.draw(pixmap, startX, startY, startX, startY, updateWidth, updateHeight);
         }
     }
-    
+    */
     public void dispose(){
         if (pixmap != null) pixmap.dispose();
         if (terrainTexture != null) terrainTexture.dispose();
