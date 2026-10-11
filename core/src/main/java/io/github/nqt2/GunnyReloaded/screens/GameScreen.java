@@ -60,16 +60,19 @@ public class GameScreen extends ScreenAdapter {
         // 1. Xóa màn hình nền
         ScreenUtils.clear(Color.LIGHT_GRAY);
 
-        // 2. Cập nhật và áp dụng ma trận camera từ Viewport của thế giới game
+        // 2. Cập nhật toàn bộ logic game world (di chuyển, vật lý, đọc phím) ở đây:
+        gameWorld.update(delta);
+
+        // 3. Cập nhật và áp dụng ma trận camera từ Viewport của thế giới game
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
-        // 3. Vẽ thế giới game (Sử dụng batch của game)
+        // 4. Vẽ thế giới game (Sử dụng batch của game)
         game.getbatch().begin();
         gameWorld.render(game.getbatch());
         game.getbatch().end();
 
-        // 4. Cập nhật logic và vẽ UI/Stage (NẰM NGOÀI khối begin/end ở trên)
+        // 5. Cập nhật logic và vẽ UI/Stage (NẰM NGOÀI khối begin/end ở trên)
         stagegame.act(Gdx.graphics.getDeltaTime());
         stagegame.draw();
     }

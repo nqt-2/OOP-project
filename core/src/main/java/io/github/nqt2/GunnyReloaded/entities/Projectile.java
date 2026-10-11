@@ -41,6 +41,7 @@ public class Projectile {
         this.textureRegion = textureRegion;
 
     }
+    
     public void update(float dt) {
         if(isDestroyed) return;
 
@@ -60,9 +61,8 @@ public class Projectile {
         // 3. Nhích vị trí mới
         position.x += velocity.x * dt;
         position.y += velocity.y * dt;
-
     }
-    // Thêm hàm này vào trong class Projectile
+
     public void render(SpriteBatch batch) {
         if (isDestroyed || textureRegion == null) return;
 

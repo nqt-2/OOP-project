@@ -2,6 +2,9 @@ package io.github.nqt2.GunnyReloaded.world;
 
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 
 import io.github.nqt2.GunnyReloaded.entities.Player;
@@ -10,6 +13,7 @@ import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.managers.CollisionManager;
 import io.github.nqt2.GunnyReloaded.managers.ProjectilePlayerHandler;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameWorld {
@@ -17,6 +21,9 @@ public class GameWorld {
     private Player player;
     private Texture playerSkin;
     private List<Character> characters;
+
+    private Texture bulletTexture;
+    private TextureRegion bulletTextureRegion;
 
     private CollisionManager collisionManager;
     private ProjectilePlayerHandler projectilePlayerHandler;
@@ -27,6 +34,11 @@ public class GameWorld {
         terrain = new Terrain("test_map-removebg.png");
         player = new Player(50, 500);
         playerSkin = new Texture(playerSkinPath);
+        bulletTexture = new Texture("tmp-projectile-2.png");
+        bulletTextureRegion = new TextureRegion(bulletTexture);
+
+        characters = new ArrayList<>();
+        characters.add(player);
 
         collisionManager = new CollisionManager();
         projectilePlayerHandler = new ProjectilePlayerHandler(collisionManager);
@@ -36,6 +48,12 @@ public class GameWorld {
         // 1. Cập nhật input và vật lý Player
         player.handleInput(dt);
         player.update(dt, gravity);
+
+        // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            // Tạm truyền lực 800f, gió 0f, texture đạn tạm thời là null (hoặc lấy từ AssetManager)
+            projectilePlayerHandler.fire(player, 800f, 0f, bulletTextureRegion);
+        }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);

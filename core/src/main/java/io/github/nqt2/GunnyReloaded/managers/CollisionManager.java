@@ -2,6 +2,7 @@ package io.github.nqt2.GunnyReloaded.managers;
 
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.world.Terrain;
+import io.github.nqt2.GunnyReloaded.entities.Player;
 import  io.github.nqt2.GunnyReloaded.entities.Projectile;
 
 import java.util.List;
@@ -19,14 +20,19 @@ public class CollisionManager {
 
         // 2. Cụm: Projectile vs Character
         for (Character character : characters) {
+            
+            if (character instanceof Player) { 
+            continue; // Bỏ qua người chơi chính, chỉ check va chạm với Enemy/Bot
+            }
+
             if (character.getBounds().contains(projectile.getPosition())) {
                 triggerExplosion(projectile, terrain, characters);
                 return true;
             }
         }
-
         return false;
     }
+
     private void triggerExplosion(Projectile projectile, Terrain terrain, List<Character> characters) {
         projectile.destroyProjectile();
         
