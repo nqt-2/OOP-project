@@ -2,7 +2,6 @@ package io.github.nqt2.GunnyReloaded.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
@@ -10,34 +9,33 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 
 public class GameScreen extends ScreenAdapter {
-    //attributes gom: nhung thu can dung trong screen va nhung thu can dc dispose
-
     private final Main game;
-    private StretchViewport viewport;
+    private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
     private GameWorld gameWorld;
     private Stage stagegame;
     private Skin returnButtonSkin;
 
     public GameScreen(Main tgame){
         game = tgame;
-        viewport = new StretchViewport(1080, 720);
+        viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
         gameWorld = new GameWorld("playerSkin.png");
 
-        stagegame = new Stage(viewport);
+        stagegame = new Stage(viewport); // UI sử dụng chung hệ trục tọa độ với thế giới game
 
         Table table = new Table();
         table.setFillParent(true);
-
         stagegame.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
+        
+        // Căn nút ở góc trên bên phải của bảng UI
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -51,29 +49,31 @@ public class GameScreen extends ScreenAdapter {
     @Override 
     public void resize(int width, int height){
         if (width == 0 || height == 0) return;
-        viewport.update(width, height, true);
         
+        // CHỈNH SỬA QUAN TRỌNG: Đổi tham số thứ 3 thành TRUE để camera tự động căn giữa bản đồ
+        viewport.update(width, height, true); 
+        stagegame.getViewport().update(width, height, true);
     }
 
-     @Override 
+    @Override 
     public void render(float delta){
-        // 1. Xóa màn hình nền
-        ScreenUtils.clear(Color.LIGHT_GRAY);
+        // 1. Xóa nền về màu đen tuyền (Tạo dải đen bao quanh nếu cửa sổ to hơn bản đồ)
+        ScreenUtils.clear(0f, 0f, 0f, 1f);
 
-        // 2. Cập nhật toàn bộ logic game world (di chuyển, vật lý, đọc phím) ở đây:
+        // 2. Cập nhật logic game
         gameWorld.update(delta);
 
-        // 3. Cập nhật và áp dụng ma trận camera từ Viewport của thế giới game
+        // 3. Áp dụng khung nhìn và ma trận camera đã được căn giữa chính xác
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
-        // 4. Vẽ thế giới game (Sử dụng batch của game)
+        // 4. Vẽ bản đồ và nhân vật (Không co giãn, giữ nguyên từng pixel gốc)
         game.getbatch().begin();
         gameWorld.render(game.getbatch());
         game.getbatch().end();
 
-        // 5. Cập nhật logic và vẽ UI/Stage (NẰM NGOÀI khối begin/end ở trên)
-        stagegame.act(Gdx.graphics.getDeltaTime());
+        // 5. Cập nhật và vẽ UI nút bấm
+        stagegame.act(delta);
         stagegame.draw();
     }
 
