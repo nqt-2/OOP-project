@@ -12,11 +12,15 @@ public class CollisionManager {
      * Kiểm tra va chạm cho từng viên đạn trong frame
      */
     public boolean checkCollision(Projectile projectile, Terrain terrain, List<Character> characters) {
-        // 1. Cụm: Projectile vs Terrain
-        //if (terrain.isHit(projectile.getPosition())) {
-        //    triggerExplosion(projectile, terrain, characters);
-        //    return true;
-        //}
+        // 1. Cụm: Projectile vs Terrain (ĐÃ MỞ COMMENT VÀ SỬA LẠI CHO ĐÚNG)
+        // Lấy tọa độ hiện tại của viên đạn để check xem điểm đó có phải là đất cứng (Solid) không
+        float bulletX = projectile.getPosition().x;
+        float bulletY = projectile.getPosition().y;
+
+        if (terrain.isSolid(bulletX, bulletY)) {
+            triggerExplosion(projectile, terrain, characters);
+            return true;
+        }
 
         // 2. Cụm: Projectile vs Character
         for (Character character : characters) {
@@ -37,7 +41,7 @@ public class CollisionManager {
         projectile.destroyProjectile();
         
         // Đục hố địa hình
-        //terrain.destroyCircle(projectile.getPosition().x, projectile.getPosition().y, projectile.getExplosionRadius());
+        terrain.destroyTerrain(projectile.getPosition().x, projectile.getPosition().y, projectile.getExplosionRadius());
 
         // Gây sát thương AOE lan ra các nhân vật lân cận
         for (Character c : characters) {
