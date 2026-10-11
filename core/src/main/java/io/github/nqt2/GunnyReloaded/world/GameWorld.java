@@ -12,7 +12,7 @@ public class GameWorld {
     private Texture playerSkin;
 
     public GameWorld(String playerSkinPath){
-        terrain = new Terrain("test_terrain.png");
+        terrain = new Terrain("test_terrain.png", "tmp-map.png");
         player = new Player(0, 0);
         playerSkin = new Texture(playerSkinPath);
     }

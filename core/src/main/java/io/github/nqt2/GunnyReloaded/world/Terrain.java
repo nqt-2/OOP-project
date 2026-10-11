@@ -9,49 +9,115 @@ import com.badlogic.gdx.Gdx;
 public class Terrain {
     private Pixmap pixmap;
     private Texture terrainTexture;
+    private Texture backgroundTexture;
     private int mapWidth;
     private int mapHeight;
-    private boolean[][] collisionMask = new boolean[mapWidth][mapHeight];
+    private boolean[][] collisionMask;
 
-    public Terrain(String mapAssetPath){
+    public Terrain(String mapAssetPath, String backgroundAssetPath) {
+        // 1. Khởi tạo ảnh địa hình và thông số kích thước
         this.pixmap = new Pixmap(Gdx.files.internal(mapAssetPath));
-        this.terrainTexture = new Texture(pixmap);
         this.mapWidth = pixmap.getWidth();
         this.mapHeight = pixmap.getHeight();
+        this.terrainTexture = new Texture(pixmap);
+        
+        // 2. Khởi tạo ảnh nền phía sau
+        this.backgroundTexture = new Texture(Gdx.files.internal(backgroundAssetPath));
+        
+        // 3. Tạo collision mask ban đầu
+        generateCollisionMask();
     }
 
-    public Terrain(int width, int height){
-        this.pixmap = new Pixmap(Gdx.files.internal("test_terrain.png"));
-        this.terrainTexture = new Texture(pixmap);
-        this.mapWidth = width;
-        this.mapHeight = height;
-    }
-    
+    // Kiểm tra va chạm cực nhanh bằng mảng boolean thay vì đọc Pixmap trực tiếp
     public boolean isSolid(float x, float y){
         int px = (int)x;
-        int py = - (int) y;
-        if(px < 0 || px >= mapWidth || py <0 || py >= mapHeight) return false;
-        int pixelColor = pixmap.getPixel(px, py);
-        int alpha = pixelColor & 0x000000ff;
-        return alpha > 0;
+        // Chuyển đổi hệ tọa độ Y nếu game tính gốc (0,0) ở góc dưới-trái
+        int py = mapHeight - 1 - (int) y;
+
+        if (px < 0 || px >= mapWidth || py < 0 || py >= mapHeight) {
+            return false;
+        }
+        return collisionMask[px][py];
     }
-    public void render(SpriteBatch batch){
-        batch.draw(terrainTexture,0,0,mapWidth,mapHeight);
+
+    public void render(SpriteBatch batch) {
+        // 1. Vẽ nền phía sau cùng
+        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight);
+
+        // 2. Vẽ địa hình đè lên (Những chỗ Alpha = 0 sẽ nhìn xuyên ra Background)
+        batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
     }
 
     public void generateCollisionMask(){
+        collisionMask = new boolean[mapWidth][mapHeight];
+
         for(int i = 0; i < mapWidth; i++){
             for(int j = 0; j < mapHeight; j++){
-                int py = mapHeight - 1 - j;
-                int pixelColor = pixmap.getPixel(i, py);
-                int alpha = pixelColor & 0x000000ff;
+                int pixelColor = pixmap.getPixel(i, j);
+                int alpha = pixelColor & 0xFF; // Lấy kênh Alpha (8 bit thấp)
+                // Nếu alpha > 0 (không trong suốt) thì coi là có đất cứng (địa hình)
                 collisionMask[i][j] = (alpha > 0);
             }
         }
     }
+
+    /**
+     * Hàm phá hủy địa hình (tạo hố nổ hình tròn giống Gunny)
+     * @param gameX Tọa độ X tâm nổ trong thế giới game
+     * @param gameY Tọa độ Y tâm nổ trong thế giới game
+     * @param radius Bán kính vụ nổ
+     */
+    /*
+    public void destroyTerrain(float gameX, float gameY, int radius) {
+        // Chuyển tâm nổ sang hệ tọa độ của Pixmap
+        int centerX = (int) gameX;
+        int centerY = mapHeight - 1 - (int) gameY;
+
+        // Xác định vùng hình vuông bao quanh hố nổ (Bounding Box) để giới hạn tính toán
+        int startX = Math.max(0, centerX - radius);
+        int endX = Math.min(mapWidth - 1, centerX + radius);
+        int startY = Math.max(0, centerY - radius);
+        int endY = Math.min(mapHeight - 1, centerY + radius);
+
+        int radiusSq = radius * radius; // Dùng bình phương bán kính để tối ưu phép tính khoảng cách
+        boolean terrainChanged = false;
+
+        // 1. Quét qua vùng hộp bao quanh để xóa pixel trên Pixmap và cập nhật Mask
+        for (int x = startX; x <= endX; x++) {
+            for (int y = startY; y <= endY; y++) {
+                // Công thức tính khoảng cách từ pixel hiện tại tới tâm nổ
+                int dx = x - centerX;
+                int dy = y - centerY;
+                
+                // Nếu điểm nằm trong hình tròn nổ
+                if ((dx * dx + dy * dy) <= radiusSq) {
+                    if (collisionMask[x][y]) { // Chỉ xử lý nếu ô này đang có đất
+                        // Xóa pixel trên Pixmap (đặt màu về hoàn toàn trong suốt)
+                        pixmap.setBlending(Pixmap.Blending.None); // Tắt chế độ hòa trộn để đè đứt đuôi màu cũ
+                        pixmap.drawPixel(x, y, 0x00000000); 
+                        
+                        // Cập nhật mask va chạm thành rỗng
+                        collisionMask[x][y] = false;
+                        terrainChanged = true;
+                    }
+                }
+            }
+        }
+
+        // 2. KỸ THUẬT TỐI ƯU: Chỉ đẩy phần ảnh bị thay đổi lên GPU thay vì load lại toàn bộ
+        if (terrainChanged) {
+            int updateWidth = endX - startX + 1;
+            int updateHeight = endY - startY + 1;
+            
+            // Hàm vẽ một phần nhỏ pixmap đè lên texture hiện tại trên card màn hình
+            terrainTexture.draw(pixmap, startX, startY, startX, startY, updateWidth, updateHeight);
+        }
+    }
+    */
     public void dispose(){
-        pixmap.dispose();
-        terrainTexture.dispose();
-        System.out.println("Terrain disposed!");
+        if (pixmap != null) pixmap.dispose();
+        if (terrainTexture != null) terrainTexture.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
+        Gdx.app.log("Terrain", "Terrain disposed!");
     }
 }
