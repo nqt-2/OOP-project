@@ -31,7 +31,7 @@ public class GameWorld {
     private float gravity = -980f;
 
     public GameWorld(String playerSkinPath){
-        terrain = new Terrain("test_map-removebg.png", "tmp-map.png");
+        terrain = new Terrain("test_mapv2.png", "BlueSkyBGv1.png");
         player = new Player(50, 500);
         playerSkin = new Texture(playerSkinPath);
         bulletTexture = new Texture("tmp-projectile-2.png");
@@ -65,9 +65,18 @@ public class GameWorld {
         projectilePlayerHandler.render(batch);
     }
 
+    public void render(SpriteBatch batch, float screenWidth, float screenHeight){
+        terrain.render(batch, (int)screenWidth, (int)screenHeight);
+        player.render(batch, playerSkin); 
+        projectilePlayerHandler.render(batch);
+
+    }
+
     public void dispose(){
         terrain.dispose();
         playerSkin.dispose();
+        bulletTexture.dispose();
+    
     }
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {
