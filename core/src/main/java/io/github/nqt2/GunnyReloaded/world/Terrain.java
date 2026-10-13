@@ -68,7 +68,7 @@ public class Terrain {
      * @param gameY Tọa độ Y tâm nổ trong thế giới game
      * @param radius Bán kính vụ nổ
      */
-    /*
+
     public void destroyTerrain(float gameX, float gameY, int radius) {
         // Chuyển tâm nổ sang hệ tọa độ của Pixmap
         int centerX = (int) gameX;
@@ -109,12 +109,16 @@ public class Terrain {
         if (terrainChanged) {
             int updateWidth = endX - startX + 1;
             int updateHeight = endY - startY + 1;
-            
-            // Hàm vẽ một phần nhỏ pixmap đè lên texture hiện tại trên card màn hình
-            terrainTexture.draw(pixmap, startX, startY, startX, startY, updateWidth, updateHeight);
+
+            // Tạo một Pixmap nhỏ chứa vùng bị thay đổi, rồi dùng Texture.draw(Pixmap, x, y)
+            Pixmap subPixmap = new Pixmap(updateWidth, updateHeight, pixmap.getFormat());
+            subPixmap.setBlending(Pixmap.Blending.None);
+            subPixmap.drawPixmap(pixmap, 0, 0, startX, startY, updateWidth, updateHeight);
+            terrainTexture.draw(subPixmap, startX, startY);
+            subPixmap.dispose();
         }
     }
-    */
+
     public void dispose(){
         if (pixmap != null) pixmap.dispose();
         if (terrainTexture != null) terrainTexture.dispose();
