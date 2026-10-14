@@ -26,7 +26,7 @@ public class GameScreen extends ScreenAdapter {
     public GameScreen(Main tgame){
         game = tgame;
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld("assets\\PlayerTexture\\playerSkin.png");
+        gameWorld = new GameWorld("assets\\Player_Texture\\playerSkin.png");
 
         stagegame = new Stage(viewport); // UI sử dụng chung hệ trục tọa độ với thế giới game
 
@@ -51,7 +51,7 @@ public class GameScreen extends ScreenAdapter {
     public GameScreen(Main tgame, float wid, float hei){
         game = tgame;
         
-        gameWorld = new GameWorld("playerSkin.png");
+        gameWorld = new GameWorld("Player_Texture/playerSkin.png");
 
         stagegame = new Stage(new FillViewport(wid, hei)); 
 
