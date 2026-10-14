@@ -31,10 +31,10 @@ public class GameWorld {
     private float gravity = -980f;
 
     public GameWorld(String playerSkinPath){
-        terrain = new Terrain("test_terrain.png", "assets\\craftpix-net-846754-free-green-zone-tileset-pixel-art\\2 Background\\Day\\Background.png");
+        terrain = new Terrain("test_terrain.png", "craftpix-net-846754-free-green-zone-tileset-pixel-art\\2 Background\\Day\\Background.png");
         player = new Player(0, 0);
         playerSkin = new Texture(playerSkinPath);
-        bulletTexture = new Texture("tmp-projectile-2.png");
+        bulletTexture = new Texture("Projectile_Texture\\tmp-projectile-2.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
 
         characters = new ArrayList<>();
