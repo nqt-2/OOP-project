@@ -49,8 +49,8 @@ public class Terrain {
     }
 
     public void render(SpriteBatch batch, int screenWidth, int screenHeight){
-        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight, 0, 0, screenWidth, screenHeight, false, false);
-        batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight, 0, 0, screenWidth, screenHeight, false, false);
+        batch.draw(backgroundTexture, 0, 0, screenWidth, screenHeight);
+        batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
         
     }
 
