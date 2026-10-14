@@ -43,7 +43,7 @@ public class MainMenuScreen extends ScreenAdapter{
         playButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
-                game.toGameScreen();
+                game.toGameScreen();  //ko tham so de dung ScreenViewport o GameScreen
             }
         });
     }
@@ -62,9 +62,11 @@ public class MainMenuScreen extends ScreenAdapter{
         
         game.getbatch().begin();
         game.getbatch().draw(menuScreenBackground, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
+        
+        game.getbatch().end();
+
         stage.act(Gdx.graphics.getDeltaTime());
         stage.draw();
-        game.getbatch().end();
     }
 
     @Override 

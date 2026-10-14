@@ -65,9 +65,18 @@ public class GameWorld {
         projectilePlayerHandler.render(batch);
     }
 
+    public void render(SpriteBatch batch, float screenWidth, float screenHeight){
+        terrain.render(batch, (int)screenWidth, (int)screenHeight);
+        player.render(batch, playerSkin); 
+        projectilePlayerHandler.render(batch);
+
+    }
+
     public void dispose(){
         terrain.dispose();
         playerSkin.dispose();
+        bulletTexture.dispose();
+    
     }
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {

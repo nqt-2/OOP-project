@@ -48,7 +48,13 @@ public class Terrain {
         batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
     }
 
+    public void render(SpriteBatch batch, int screenWidth, int screenHeight){
+        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight, 0, 0, screenWidth, screenHeight, false, false);
+        batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight, 0, 0, screenWidth, screenHeight, false, false);
+        
+    }
 
+    //Khởi tạo mảng va chạm ban đầu (Chỉ chạy 1 lần khi load map)
     public void generateCollisionMask(){
         collisionMask = new boolean[mapWidth][mapHeight];
 
