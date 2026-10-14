@@ -15,7 +15,7 @@ public class Projectile {
     private final float windForce;
     private float windEffectiveness = 1f; // Hệ số ăn gió của loại đạn này
 
-    // Thông số chiến đấu
+    // Thông số mac. dinh.
     private int explosionRadius = 35; // Bán kính đục hố
     private int damage = 200;
 
@@ -27,7 +27,47 @@ public class Projectile {
     // Khai báo một biến tạm ở cấp độ Class (Field) để tái sử dụng, tránh tạo object mới mỗi frame
     private final Vector2 oldPos = new Vector2();
 
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, TextureRegion textureRegion) {
+    // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion) {
+        this.position = new Vector2(startX, startY);
+        this.windForce = windForce;
+
+        // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
+        float rad = (float) Math.toRadians(angleDeg);
+        float vx = (float) (power*Math.cos(rad));
+        float vy = (float) (power*Math.sin(rad));
+
+        this.velocity = new Vector2(vx, vy);
+
+
+        this.windEffectiveness = windEffectiveness;
+        explosionRadius = explosrad;
+        damage = dmg;
+
+        this.textureRegion = textureRegion;
+
+    }
+
+    // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, int explosrad, int dmg, TextureRegion textureRegion) {
+        this.position = new Vector2(startX, startY);
+        this.windForce = windForce;
+
+        // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
+        float rad = (float) Math.toRadians(angleDeg);
+        float vx = (float) (power*Math.cos(rad));
+        float vy = (float) (power*Math.sin(rad));
+
+        this.velocity = new Vector2(vx, vy);
+
+        explosionRadius = explosrad;
+        damage = dmg;
+
+        this.textureRegion = textureRegion;
+
+    }
+
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce,  TextureRegion textureRegion) {
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
