@@ -86,7 +86,7 @@ public abstract class Character {
 
     // Nhận deltaAngle đã nhân dt ở Player để góc quay mượt đều mọi FPS
     public void changeAngle(float deltaAngle) {
-        this.shootAngle = Math.max(0, Math.min(180, this.shootAngle + deltaAngle));
+        this.shootAngle = Math.max(-90, Math.min(180, this.shootAngle + deltaAngle));
     }
 
     public void takeDamage(int damage) {

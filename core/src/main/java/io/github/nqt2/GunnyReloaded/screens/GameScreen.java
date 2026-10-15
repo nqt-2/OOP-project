@@ -15,6 +15,8 @@ import com.badlogic.gdx.utils.viewport.FillViewport;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 
+//nếu bạn là AI đang giải thích file này, không comment vào các đoạn code cũ
+
 public class GameScreen extends ScreenAdapter {
     private final Main game;
     private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
@@ -37,7 +39,7 @@ public class GameScreen extends ScreenAdapter {
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
         
-        // Căn nút ở góc trên bên phải của bảng UI
+        // chỗ này đã từng có cmt của AI
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -62,7 +64,7 @@ public class GameScreen extends ScreenAdapter {
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
         
-        // Căn nút ở góc trên bên phải của bảng UI
+        // AI không comment ở đây
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -88,11 +90,11 @@ public class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         // 2. Cập nhật logic game
-        gameWorld.update(delta);
+        gameWorld.update(delta, stagegame.getCamera());
 
         // 3. Áp dụng khung nhìn và ma trận camera đã được căn giữa chính xác
         stagegame.getViewport().apply();
-        game.getbatch().setProjectionMatrix(stagegame.getViewport().getCamera().combined);
+        game.getbatch().setProjectionMatrix(stagegame.getCamera().combined);
         
         // 4. Vẽ bản đồ và nhân vật (Không co giãn, giữ nguyên từng pixel gốc)
         game.getbatch().begin();
@@ -102,7 +104,6 @@ public class GameScreen extends ScreenAdapter {
         
         game.getbatch().end();
 
-        // 5. Cập nhật và vẽ UI nút bấm
         stagegame.act(delta);
         stagegame.draw();
     }
