@@ -26,7 +26,7 @@ public class GameScreen extends ScreenAdapter {
     public GameScreen(Main tgame){
         game = tgame;
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld("Player_Texture/playerSkin.png");
+        gameWorld = new GameWorld("Player_Texture\\playerSkin.png");
 
         stagegame = new Stage(viewport); // UI sử dụng chung hệ trục tọa độ với thế giới game
 
@@ -34,7 +34,7 @@ public class GameScreen extends ScreenAdapter {
         table.setFillParent(true);
         stagegame.addActor(table);
 
-        returnButtonSkin = new Skin(Gdx.files.internal("returnButtonSkin.json"));
+        returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
         
         // Căn nút ở góc trên bên phải của bảng UI
@@ -59,7 +59,7 @@ public class GameScreen extends ScreenAdapter {
         table.setFillParent(true);
         stagegame.addActor(table);
 
-        returnButtonSkin = new Skin(Gdx.files.internal("returnButtonSkin.json"));
+        returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         Button returnButton = new Button(returnButtonSkin);
         
         // Căn nút ở góc trên bên phải của bảng UI
@@ -97,8 +97,8 @@ public class GameScreen extends ScreenAdapter {
         // 4. Vẽ bản đồ và nhân vật (Không co giãn, giữ nguyên từng pixel gốc)
         game.getbatch().begin();
 
-        gameWorld.render(game.getbatch());
-        //gameWorld.render(game.getbatch(), stagegame.getViewport().getWorldWidth(), stagegame.getViewport().getWorldHeight());
+        //gameWorld.render(game.getbatch());
+        gameWorld.render(game.getbatch(), stagegame.getViewport().getScreenWidth(), stagegame.getViewport().getScreenHeight());
         
         game.getbatch().end();
 

@@ -34,7 +34,7 @@ public class GameWorld {
         terrain = new Terrain("assets/tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
         player = new Player(10, 10);
         playerSkin = new Texture(playerSkinPath);
-        bulletTexture = new Texture("Projectile_Texture\\tmp-projectile-2.png");
+        bulletTexture = new Texture("Projectile_Texture\\projectile-greenrocket.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
 
         characters = new ArrayList<>();
@@ -51,8 +51,8 @@ public class GameWorld {
 
         // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            // Tạm truyền lực 800f, gió 0f, texture đạn tạm thời là null (hoặc lấy từ AssetManager)
-            projectilePlayerHandler.fire(player, 800f, 0f, bulletTextureRegion);
+            // tham so' thu' 4,5,6 co' the? de tuy` y'
+            projectilePlayerHandler.fire(player, 800f, 0f,1f, 136, 360, bulletTextureRegion);
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler

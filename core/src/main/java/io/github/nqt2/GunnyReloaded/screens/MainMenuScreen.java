@@ -29,7 +29,7 @@ public class MainMenuScreen extends ScreenAdapter{
         this.game = game1;
         viewport = new StretchViewport(108, 72);
         menuScreenBackground = new Texture("Game_Texture\\demomenu_removebg.png");
-        playButtonSkin = new Skin(Gdx.files.internal("playButtonSkin.json"));
+        playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkin.json"));
         stage = new Stage(viewport);
 
         Table table = new Table();
