@@ -31,8 +31,8 @@ public class GameWorld {
     private float gravity = -980f;
 
     public GameWorld(String playerSkinPath){
-        terrain = new Terrain("test_terrain.png", "assets\\Terrain_Texture\\2 Background\\Day\\Background.png");
-        player = new Player(0, 0);
+        terrain = new Terrain("assets/tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
+        player = new Player(10, 10);
         playerSkin = new Texture(playerSkinPath);
         bulletTexture = new Texture("Projectile_Texture\\tmp-projectile-2.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
