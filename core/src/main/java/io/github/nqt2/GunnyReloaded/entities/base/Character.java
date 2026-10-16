@@ -94,7 +94,7 @@ public abstract class Character {
         //if (this.currentHp == 0) currentState = State.DEAD;
     }
 
-    // Getters & Setters cho việc check va chạm đạn/đất ngoài GameWorld
+    // Getters & Setters deo' can` giai thich
     public Vector2 getPosition() { return position; }
     public Rectangle getBounds() { return bounds; }
     public float getShootAngle() { return shootAngle; }
