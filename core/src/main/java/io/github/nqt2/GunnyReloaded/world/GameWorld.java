@@ -77,6 +77,7 @@ public class GameWorld {
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);
 
+        //camera đi theo player
         viewport.getCamera().position.set(player.getPosition(), 0);
         viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
         viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);

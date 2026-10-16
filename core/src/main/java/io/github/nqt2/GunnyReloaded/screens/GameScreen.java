@@ -31,7 +31,8 @@ public class GameScreen extends ScreenAdapter {
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
         gameWorld = new GameWorld("Player_Texture\\playerSkin.png");
 
-        stagegame = new Stage(new ScreenViewport()); // UI sử dụng chung hệ trục tọa độ với thế giới game
+        //tách riêng viewport của game(viewport) và của ui(stagegame.getViewport())
+        stagegame = new Stage(new ScreenViewport());
 
         Table table = new Table();
         table.setFillParent(true);
@@ -80,7 +81,6 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height){
         if (width == 0 || height == 0) return;
         
-        // CHỈNH SỬA QUAN TRỌNG: Đổi tham số thứ 3 thành TRUE để camera tự động căn giữa bản đồ
         stagegame.getViewport().update(width, height, true); 
         viewport.update(width, height, true);
     }
