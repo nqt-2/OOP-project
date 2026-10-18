@@ -25,10 +25,10 @@ public class Player extends Character {
     }
 
     @Override
-    public void update(float dt) {
+    public void update(float dt, float gravity) {
         // Xử lý phím bấm trước khi Character cập nhật vị trí và reset velocity.x = 0
         handleInput(dt);
-        super.update(dt);
+        super.update(dt, gravity);
     }
 
     // Hàm đọc phím bấm riêng biệt của người chơi thật

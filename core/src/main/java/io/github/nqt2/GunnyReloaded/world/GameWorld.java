@@ -65,7 +65,7 @@ public class GameWorld {
 
     public void update(float dt, Viewport viewport) {
         // 1. Cập nhật input và vật lý Player
-        player.handleInput(dt);
+        
         player.update(dt, gravity);
 
         // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
