@@ -7,15 +7,28 @@ import io.github.nqt2.GunnyReloaded.entities.base.Character;
 
 public class Player extends Character {
     
+    private static final float PLAYER_WIDTH = 64f;
+    private static final float PLAYER_HEIGHT = 64f;
+    private static final int PLAYER_MAX_HP = 1000;
+
     private final float moveSpeed = 100f;   // Tốc độ di chuyển
     private final float angleSpeed = 45f;   // Tốc độ quay góc (45 độ / giây)
-    
 
     public Player(float x, float y) {
-        
-        // Gọi super truyền kích thước cố định 64x64 cho Người chơi
-        super(x, y, 64, 64, 1000);
+        // Gọi super khớp với Character(float startX, float startY, float width, float height, int maxHp)
+        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_MAX_HP);
+    }
 
+    // Hoặc Constructor mở rộng nếu muốn tùy biến kích thước/máu từ bên ngoài
+    public Player(float x, float y, float width, float height, int maxHp) {
+        super(x, y, width, height, maxHp);
+    }
+
+    @Override
+    public void update(float dt) {
+        // Xử lý phím bấm trước khi Character cập nhật vị trí và reset velocity.x = 0
+        handleInput(dt);
+        super.update(dt);
     }
 
     // Hàm đọc phím bấm riêng biệt của người chơi thật
