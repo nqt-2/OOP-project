@@ -99,7 +99,7 @@ public class Player extends Character {
         shootPower = 0f;
         
         // Gọi hàm shoot() của Character để khóa di chuyển và bật State.SHOOTING
-        shoot(); 
+        //shoot();
     }
 
     // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)

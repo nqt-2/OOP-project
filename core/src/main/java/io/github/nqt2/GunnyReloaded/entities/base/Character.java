@@ -2,7 +2,7 @@ package io.github.nqt2.GunnyReloaded.entities.base;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
+
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
@@ -25,8 +25,8 @@ public abstract class Character {
     protected static final float HIT_KNOCKBACK_SPEED = 40f; // Tốc độ giật lùi nhẹ khi trúng đạn
 
     // Hằng số vật lý cơ bản
-    protected static final float GRAVITY = -600f;
-    protected static final float STAMINA_COST_PER_SEC = 35f;
+    //protected static final float GRAVITY = -600f;
+    protected static final float STAMINA_COST_PER_SEC = 3.6f;
 
     // Vị trí & Vật lý (Hitbox linh hoạt)
     protected Vector2 position;
@@ -53,7 +53,7 @@ public abstract class Character {
         this.currentState = State.IDLE;
     }
 
-    public void update(float dt) {
+    public void update(float dt, float gravity) {
         // Bắt buộc tăng stateTime ở mọi frame (kể cả khi DEAD để phát animation chết/biến mất)
         stateTime += dt;
 
@@ -69,7 +69,7 @@ public abstract class Character {
                 setCurrentState(State.FALLING);
             }
             velocity.x = 0; // Khóa di chuyển ngang khi đang rơi tự do
-            velocity.y += GRAVITY * dt;
+            velocity.y += gravity * dt;
         } else if (velocity.y < 0) {
             velocity.y = 0;
         }

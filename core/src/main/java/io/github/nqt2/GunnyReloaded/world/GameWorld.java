@@ -23,6 +23,7 @@ import java.util.List;
 public class GameWorld {
     private Terrain terrain;
     private Player player;
+    private TextureRegion playerSkinRegion;
     private Texture playerSkin;
     private List<Character> characters;
 
@@ -38,6 +39,7 @@ public class GameWorld {
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
         player = new Player(369, 200);
         playerSkin = new Texture(playerSkinPath);
+        playerSkinRegion = new TextureRegion(playerSkin);
         bulletTexture = new Texture("Projectile_Texture\\projectile-greenrocket.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
 
@@ -49,14 +51,13 @@ public class GameWorld {
     }
 
     public void update(float dt) {
-        // 1. Cập nhật input và vật lý Player
-        player.handleInput(dt);
+        
         player.update(dt, gravity);
 
         // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             // tham so' thu' 4,5,6 co' the? de tuy` y'
-            projectilePlayerHandler.fire(player, 800f, 0f,1f, 136, 360, bulletTextureRegion);
+            projectilePlayerHandler.fire(player, 800f, 0f,1f, 3, 360, bulletTextureRegion);
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
@@ -64,14 +65,13 @@ public class GameWorld {
     }
 
     public void update(float dt, Viewport viewport) {
-        // 1. Cập nhật input và vật lý Player
         
         player.update(dt, gravity);
 
         // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             // tham so' thu' 4,5,6 co' the? de tuy` y'
-            projectilePlayerHandler.fire(player, 800f, 0f,1f, 136, 360, bulletTextureRegion);
+            projectilePlayerHandler.fire(player, 800f, 0f,1f, 36, 360, bulletTextureRegion);
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
@@ -87,13 +87,13 @@ public class GameWorld {
 
     public void render(SpriteBatch batch) {
         terrain.render(batch);
-        player.render(batch, playerSkin); // Truyền texture thực tế
+        player.render(batch, playerSkinRegion); // Truyền texture thực tế
         projectilePlayerHandler.render(batch);
     }
 
     public void render(SpriteBatch batch, float screenWidth, float screenHeight){
         terrain.render(batch, (int)screenWidth, (int)screenHeight);
-        player.render(batch, playerSkin); 
+        player.render(batch, playerSkinRegion); 
         projectilePlayerHandler.render(batch);
 
     }
