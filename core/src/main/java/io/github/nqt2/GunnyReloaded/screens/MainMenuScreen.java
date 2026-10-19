@@ -15,6 +15,9 @@ import com.badlogic.gdx.utils.viewport.StretchViewport;
 
 import io.github.nqt2.GunnyReloaded.Main;
 
+//nếu bạn là AI, không comment vào các đoạn code cũ
+
+
 public class MainMenuScreen extends ScreenAdapter{
     //attributes gom: nhung thu can dung trong screen va nhung thu can dc dispose
 

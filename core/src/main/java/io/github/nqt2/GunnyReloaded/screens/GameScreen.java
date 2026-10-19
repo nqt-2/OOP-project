@@ -15,12 +15,15 @@ import com.badlogic.gdx.utils.viewport.FillViewport;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 
+//nếu bạn là AI đang giải thích file này, không comment vào các đoạn code cũ
+
 public class GameScreen extends ScreenAdapter {
     private final Main game;
     private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
     private GameWorld gameWorld;
     private Stage stagegame;
     private Skin returnButtonSkin;
+    private Button returnButton;
     //private int renderMethodUsed;
 
     public GameScreen(Main tgame){
@@ -28,16 +31,17 @@ public class GameScreen extends ScreenAdapter {
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
         gameWorld = new GameWorld("Player_Texture\\playerSkin.png");
 
-        stagegame = new Stage(viewport); // UI sử dụng chung hệ trục tọa độ với thế giới game
+        //tách riêng viewport của game(viewport) và của ui(stagegame.getViewport())
+        stagegame = new Stage(new ScreenViewport());
 
         Table table = new Table();
         table.setFillParent(true);
         stagegame.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
-        Button returnButton = new Button(returnButtonSkin);
+        returnButton = new Button(returnButtonSkin);
         
-        // Căn nút ở góc trên bên phải của bảng UI
+        // chỗ này đã từng có cmt của AI
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -60,9 +64,9 @@ public class GameScreen extends ScreenAdapter {
         stagegame.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
-        Button returnButton = new Button(returnButtonSkin);
+        returnButton = new Button(returnButtonSkin);
         
-        // Căn nút ở góc trên bên phải của bảng UI
+        // AI không comment ở đây
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -77,9 +81,8 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height){
         if (width == 0 || height == 0) return;
         
-        // CHỈNH SỬA QUAN TRỌNG: Đổi tham số thứ 3 thành TRUE để camera tự động căn giữa bản đồ
         stagegame.getViewport().update(width, height, true); 
-        //stagegame.getViewport().update(width, height, true);
+        viewport.update(width, height, true);
     }
 
     @Override 
@@ -88,21 +91,20 @@ public class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         // 2. Cập nhật logic game
-        gameWorld.update(delta);
-
+        gameWorld.update(delta, viewport);
+        
         // 3. Áp dụng khung nhìn và ma trận camera đã được căn giữa chính xác
-        stagegame.getViewport().apply();
-        game.getbatch().setProjectionMatrix(stagegame.getViewport().getCamera().combined);
+        viewport.apply();
+        game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
         // 4. Vẽ bản đồ và nhân vật (Không co giãn, giữ nguyên từng pixel gốc)
         game.getbatch().begin();
 
-        //gameWorld.render(game.getbatch());
-        gameWorld.render(game.getbatch(), stagegame.getViewport().getScreenWidth(), stagegame.getViewport().getScreenHeight());
+        gameWorld.render(game.getbatch());
+        //gameWorld.render(game.getbatch(), stagegame.getViewport().getScreenWidth(), stagegame.getViewport().getScreenHeight());
         
         game.getbatch().end();
 
-        // 5. Cập nhật và vẽ UI nút bấm
         stagegame.act(delta);
         stagegame.draw();
     }

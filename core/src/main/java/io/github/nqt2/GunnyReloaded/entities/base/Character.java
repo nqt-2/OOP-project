@@ -190,23 +190,7 @@ public abstract class Character {
     }
 
     public void changeAngle(float deltaAngle) {
-        // Khóa chỉnh góc khi đang bị trúng đạn, đang bắn hoặc đã chết
-        if (isInputLocked()) return;
-        this.shootAngle = MathUtils.clamp(this.shootAngle + deltaAngle, 0f, 90f);
-    }
-
-    /**
-     * Kích hoạt trạng thái bắn (Gọi khi người chơi nhả phím Space)
-     * @return true nếu nhân vật đủ điều kiện bắn, false nếu đang bị khóa bắn
-     */
-    public boolean shoot() {
-        // RULE [FALLING / SHOOTING / HIT / DEAD]: Khóa không cho bắn
-        if (isInputLocked()) return false;
-
-        // RULE [SHOOTING]: Khóa di chuyển hoàn toàn và chuyển sang SHOOTING
-        this.velocity.x = 0;
-        setCurrentState(State.SHOOTING);
-        return true;
+        this.shootAngle = Math.max(-90, Math.min(180, this.shootAngle + deltaAngle));
     }
 
     public void takeDamage(int damage) {
@@ -262,7 +246,7 @@ public abstract class Character {
         }
     }
 
-    // ==================== GETTERS & SETTERS ====================
+    // Getters & Setters deo' can` giai thich
     public Vector2 getPosition() { return position; }
     public Vector2 getVelocity() { return velocity; }
     public Rectangle getBounds() { return bounds; }

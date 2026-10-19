@@ -42,7 +42,7 @@ public class Terrain {
 
     public void render(SpriteBatch batch) {
         // 1. Vẽ nền phía sau cùng
-        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight);
+        batch.draw(backgroundTexture, 0, 0, mapWidth, mapHeight + 169);
 
         // 2. Vẽ địa hình đè lên (Những chỗ Alpha = 0 sẽ nhìn xuyên ra Background)
         batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
@@ -130,5 +130,13 @@ public class Terrain {
         if (terrainTexture != null) terrainTexture.dispose();
         if (backgroundTexture != null) backgroundTexture.dispose();
         Gdx.app.log("Terrain", "Terrain disposed!");
+    }
+
+    public int getMapWidth(){
+        return mapWidth;
+    }
+
+    public int getMapHeight(){
+        return mapHeight;
     }
 }

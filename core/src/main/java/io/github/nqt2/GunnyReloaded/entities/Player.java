@@ -34,12 +34,10 @@ public class Player extends Character {
     }
 
     @Override
-    public void update(float dt) {
-        // 1. Đọc phím bấm trước khi Character tính toán vật lý và reset velocity.x = 0
+    public void update(float dt, float gravity) {
+        // Xử lý phím bấm trước khi Character cập nhật vị trí và reset velocity.x = 0
         handleInput(dt);
-        
-        // 2. Cập nhật vật lý, trọng lực và State Machine từ lớp cha Character
-        super.update(dt);
+        super.update(dt, gravity);
     }
 
     public void handleInput(float dt) {
