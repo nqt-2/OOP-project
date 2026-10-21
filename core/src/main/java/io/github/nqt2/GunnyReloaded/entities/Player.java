@@ -55,12 +55,12 @@ public class Player extends Character {
             move(0); 
             
             // Tăng lực bắn mượt theo dt (tối đa 100)
-            shootPower = MathUtils.clamp(shootPower + CHARGE_SPEED * dt, 0f, 100f);
+            shootPower = MathUtils.clamp(shootPower + (CHARGE_SPEED * dt) * 9.69f, 0f, 969f);
             
             // Nếu gồng chạm mốc 100% thì tự động nhả đạn (chuẩn cơ chế Gunny)
-            if (shootPower >= 100f) {
+            /*if (shootPower >= 100f) {
                 releaseShot();
-            }
+            }*/
             return; // Đang giữ SPACE thì khóa di chuyển Trái/Phải và khóa chỉnh góc
         } 
         // Khi người chơi vừa nhả phím SPACE ra
@@ -113,5 +113,6 @@ public class Player extends Character {
     // ==================== GETTERS CHO UI & GAMEWORLD ====================
     public float getShootPower() { return shootPower; }
     public float getLastShotPower() { return lastShotPower; }
+    public void setLastShotPower(float chim) {lastShotPower = chim;}
     public boolean isCharging() { return isCharging; }
 }

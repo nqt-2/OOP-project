@@ -2,6 +2,7 @@ package io.github.nqt2.GunnyReloaded.world;
 
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -23,8 +24,7 @@ import java.util.List;
 public class GameWorld {
     private Terrain terrain;
     private Player player;
-    private TextureRegion playerSkinRegion;
-    private Texture playerSkin;
+    private TextureAtlas playerAtlas;
     private List<Character> characters;
 
     private Texture bulletTexture;
@@ -34,13 +34,16 @@ public class GameWorld {
     private ProjectilePlayerHandler projectilePlayerHandler;
 
     private float gravity = -980f;
+    private float counter = 0f;
 
-    public GameWorld(String playerSkinPath){
+    public GameWorld(String playerAtlasPath){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
-        player = new Player(369, 200);
-        playerSkin = new Texture(playerSkinPath);
-        playerSkinRegion = new TextureRegion(playerSkin);
-        bulletTexture = new Texture("Projectile_Texture\\projectile-greenrocket.png");
+        player = new Player(369, 200, 1360);
+        //Gdx.app.log("debug", "right before atlas load");
+        playerAtlas = new TextureAtlas(playerAtlasPath);
+        //Gdx.app.log("debug", "after atlas load");
+
+        bulletTexture = new Texture("Projectile_Texture/projectile-greenrocket.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
 
         characters = new ArrayList<>();
@@ -51,20 +54,7 @@ public class GameWorld {
     }
 
     public void update(float dt) {
-        
-        player.update(dt, gravity);
-
-        // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            // tham so' thu' 4,5,6 co' the? de tuy` y'
-            projectilePlayerHandler.fire(player, 800f, 0f,1f, 3, 360, bulletTextureRegion);
-        }
-
-        // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
-        projectilePlayerHandler.update(dt, terrain, characters);
-    }
-
-    public void update(float dt, Viewport viewport) {
+        //hien tai ko dung` method nay`
         
         player.update(dt, gravity);
 
@@ -76,6 +66,36 @@ public class GameWorld {
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);
+    }
+
+    public void update(float dt, Viewport viewport) {
+        
+        player.update(dt, gravity);
+
+        // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
+        /*if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            // tham so' thu' 4,5,6 co' the? de tuy` y'
+            projectilePlayerHandler.fire(player, 800f, 0f,1f, 136, 360, bulletTextureRegion);
+        }*/
+
+        if (player.getLastShotPower() != 0){
+            projectilePlayerHandler.fire(player, player.getLastShotPower(), 0f,1f, 136, 360, bulletTextureRegion);
+            player.setLastShotPower(0);
+        }
+
+        // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
+        projectilePlayerHandler.update(dt, terrain, characters);
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F)){
+            Gdx.app.log("Chim to", player.getCurrentState().toString());
+        }
+
+        counter += dt;
+        if (counter >= 20.36f){
+            player.refillStamina();
+            Gdx.app.log("Gameworld", "stamina refilled");
+            counter = 0;
+        }
 
         //camera đi theo player
         viewport.getCamera().position.set(player.getPosition(), 0);
@@ -87,22 +107,25 @@ public class GameWorld {
 
     public void render(SpriteBatch batch) {
         terrain.render(batch);
-        player.render(batch, playerSkinRegion); // Truyền texture thực tế
+        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString()));
+        //tham so thu 2 truyen` vao` player.render() se tu dong lay' texture region cua trang thai tuong ung 
+        //trang thai ko co trong atlas thi crash :)
+        
         projectilePlayerHandler.render(batch);
     }
 
     public void render(SpriteBatch batch, float screenWidth, float screenHeight){
         terrain.render(batch, (int)screenWidth, (int)screenHeight);
-        player.render(batch, playerSkinRegion); 
+        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
         projectilePlayerHandler.render(batch);
 
     }
 
     public void dispose(){
         terrain.dispose();
-        playerSkin.dispose();
+        playerAtlas.dispose();
         bulletTexture.dispose();
-    
+        
     }
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {

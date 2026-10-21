@@ -26,7 +26,7 @@ public abstract class Character {
 
     // Hằng số vật lý cơ bản
     //protected static final float GRAVITY = -600f;
-    protected static final float STAMINA_COST_PER_SEC = 3.6f;
+    protected static final float STAMINA_COST_PER_SEC = 20f;
 
     // Vị trí & Vật lý (Hitbox linh hoạt)
     protected Vector2 position;
@@ -198,8 +198,8 @@ public abstract class Character {
         
         this.currentHp = Math.max(0, this.currentHp - damage);
         
-        if (this.currentHp == 0) {
-            // RULE [DEAD]: Đã hết máu (HP = 0) -> Ngừng di chuyển, phát animation chết
+        if (this.currentHp <= 0) {
+            // RULE [DEAD]: Đã hết máu (HP <= 0) -> Ngừng di chuyển, phát animation chết
             this.velocity.set(0, 0);
             setCurrentState(State.DEAD);
         } else {

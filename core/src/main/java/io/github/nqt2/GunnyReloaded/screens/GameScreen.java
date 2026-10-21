@@ -27,9 +27,11 @@ public class GameScreen extends ScreenAdapter {
     //private int renderMethodUsed;
 
     public GameScreen(Main tgame){
+//debug o? day (dang dung` cons nay`)
+
         game = tgame;
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld("Player_Texture\\playerSkin.png");
+        gameWorld = new GameWorld("Player_Texture/PlayerStates.atlas");
 
         //tách riêng viewport của game(viewport) và của ui(stagegame.getViewport())
         stagegame = new Stage(new ScreenViewport());
@@ -53,9 +55,11 @@ public class GameScreen extends ScreenAdapter {
     }
 
     public GameScreen(Main tgame, float wid, float hei){
+        //constructor nay` dang ko dung`, debug o? constructor tren
+
         game = tgame;
         
-        gameWorld = new GameWorld("Player_Texture/playerSkin.png");
+        gameWorld = new GameWorld("Player_Texture\\PlayerStates.atlas");
 
         stagegame = new Stage(new FillViewport(wid, hei)); 
 
@@ -87,17 +91,13 @@ public class GameScreen extends ScreenAdapter {
 
     @Override 
     public void render(float delta){
-        // 1. Xóa nền về màu đen tuyền (Tạo dải đen bao quanh nếu cửa sổ to hơn bản đồ)
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
-        // 2. Cập nhật logic game
         gameWorld.update(delta, viewport);
         
-        // 3. Áp dụng khung nhìn và ma trận camera đã được căn giữa chính xác
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
-        // 4. Vẽ bản đồ và nhân vật (Không co giãn, giữ nguyên từng pixel gốc)
         game.getbatch().begin();
 
         gameWorld.render(game.getbatch());
