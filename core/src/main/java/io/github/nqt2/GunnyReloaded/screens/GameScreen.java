@@ -2,6 +2,7 @@ package io.github.nqt2.GunnyReloaded.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
@@ -21,11 +22,14 @@ public class GameScreen extends ScreenAdapter {
     private final Main game;
     private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
     private GameWorld gameWorld;
-    private Stage stagegame;
+    private Stage uiStage;
     private Skin returnButtonSkin;
     private Button returnButton;
-    //private int renderMethodUsed;
-
+    private Texture endGame;
+    private int screenX;
+    private int screenY;
+    
+    
     public GameScreen(Main tgame){
 //debug o? day (dang dung` cons nay`)
 
@@ -33,12 +37,12 @@ public class GameScreen extends ScreenAdapter {
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
         gameWorld = new GameWorld("Player_Texture/PlayerStates.atlas");
 
-        //tách riêng viewport của game(viewport) và của ui(stagegame.getViewport())
-        stagegame = new Stage(new ScreenViewport());
+        //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
+        uiStage = new Stage(new ScreenViewport());
 
         Table table = new Table();
         table.setFillParent(true);
-        stagegame.addActor(table);
+        uiStage.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         returnButton = new Button(returnButtonSkin);
@@ -49,9 +53,14 @@ public class GameScreen extends ScreenAdapter {
         returnButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
-                game.toMenu();
+                game.toMenu(gameWorld.endGame());
             }
         });
+
+        endGame = new Texture("Game_Texture/Gameover.png");
+        screenX = uiStage.getViewport().getScreenWidth();
+        screenY = uiStage.getViewport().getScreenHeight();
+
     }
 
     public GameScreen(Main tgame, float wid, float hei){
@@ -61,11 +70,11 @@ public class GameScreen extends ScreenAdapter {
         
         gameWorld = new GameWorld("Player_Texture\\PlayerStates.atlas");
 
-        stagegame = new Stage(new FillViewport(wid, hei)); 
+        uiStage = new Stage(new FillViewport(wid, hei)); 
 
         Table table = new Table();
         table.setFillParent(true);
-        stagegame.addActor(table);
+        uiStage.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         returnButton = new Button(returnButtonSkin);
@@ -76,7 +85,7 @@ public class GameScreen extends ScreenAdapter {
         returnButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
-                game.toMenu();
+                game.toMenu(false);
             }
         });
     }
@@ -85,8 +94,10 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height){
         if (width == 0 || height == 0) return;
         
-        stagegame.getViewport().update(width, height, true); 
+        uiStage.getViewport().update(width, height, true); 
         viewport.update(width, height, true);
+        screenX = uiStage.getViewport().getScreenWidth();
+        screenY = uiStage.getViewport().getScreenHeight();
     }
 
     @Override 
@@ -94,31 +105,34 @@ public class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         gameWorld.update(delta, viewport);
-        
+                    
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
         game.getbatch().begin();
 
-        gameWorld.render(game.getbatch());
-        //gameWorld.render(game.getbatch(), stagegame.getViewport().getScreenWidth(), stagegame.getViewport().getScreenHeight());
-        
+        //gameWorld.render(game.getbatch());
+        gameWorld.render(game.getbatch(), screenX, screenY);
+        if (gameWorld.endGame()) game.getbatch().draw(endGame, screenX*0.184f, screenY/4f, screenX*(1f-2*0.184f), screenY/2f);
+
         game.getbatch().end();
 
-        stagegame.act(delta);
-        stagegame.draw();
+        uiStage.act(delta);
+        uiStage.draw();
     }
 
     @Override 
     public void dispose(){
-        stagegame.dispose();
+        uiStage.dispose();
         returnButtonSkin.dispose();
         gameWorld.dispose();
+        endGame.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 
     @Override 
     public void show(){
-        Gdx.input.setInputProcessor(stagegame);
+        Gdx.input.setInputProcessor(uiStage);
     }
+
 }

@@ -26,6 +26,7 @@ public class GameWorld {
     private Player player;
     private TextureAtlas playerAtlas;
     private List<Character> characters;
+    private Texture chargeBar;
 
     private Texture bulletTexture;
     private TextureRegion bulletTextureRegion;
@@ -34,11 +35,16 @@ public class GameWorld {
     private ProjectilePlayerHandler projectilePlayerHandler;
 
     private float gravity = -980f;
-    private float counter = 0f;
+    private float playerTimer;
+    private float botTimer;
+    private boolean ggwp = false;
+
+    public static final float PCountFrom = 16f;
+    private static final float BotCountFrom = 3.6f;
 
     public GameWorld(String playerAtlasPath){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
-        player = new Player(369, 200, 1360);
+        player = new Player(369, 200, 200);
         //Gdx.app.log("debug", "right before atlas load");
         playerAtlas = new TextureAtlas(playerAtlasPath);
         //Gdx.app.log("debug", "after atlas load");
@@ -51,6 +57,11 @@ public class GameWorld {
 
         collisionManager = new CollisionManager();
         projectilePlayerHandler = new ProjectilePlayerHandler(collisionManager);
+
+        playerTimer = PCountFrom;
+        botTimer = BotCountFrom;
+
+        chargeBar = new Texture("Player_Texture/ThanhLuc.png");
     }
 
     public void update(float dt) {
@@ -69,33 +80,37 @@ public class GameWorld {
     }
 
     public void update(float dt, Viewport viewport) {
-        
-        player.update(dt, gravity);
+        if (ggwp) return;
 
-        // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
-        /*if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            // tham so' thu' 4,5,6 co' the? de tuy` y'
-            projectilePlayerHandler.fire(player, 800f, 0f,1f, 136, 360, bulletTextureRegion);
-        }*/
+        if (player.getCurrentState().toString() == "DEAD"){
+            ggwp = true;
+            return;
+        }
+
+        if (playerTimer > 0){
+            player.handleInput(dt);
+            playerTimer -= dt;
+        }
+        else if (botTimer > 0){
+            botTimer -= dt;
+            //bot.update() lam` gi` do'
+        } else{
+            playerTimer = PCountFrom;
+            botTimer = BotCountFrom;
+            player.refillStamina();
+            Gdx.app.log("Gameworld", "next turn");
+        }
+
+        player.update(dt, gravity);
 
         if (player.getLastShotPower() != 0){
             projectilePlayerHandler.fire(player, player.getLastShotPower(), 0f,1f, 136, 360, bulletTextureRegion);
             player.setLastShotPower(0);
+            playerTimer = -1;
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F)){
-            Gdx.app.log("Chim to", player.getCurrentState().toString());
-        }
-
-        counter += dt;
-        if (counter >= 20.36f){
-            player.refillStamina();
-            Gdx.app.log("Gameworld", "stamina refilled");
-            counter = 0;
-        }
 
         //camera đi theo player
         viewport.getCamera().position.set(player.getPosition(), 0);
@@ -115,8 +130,9 @@ public class GameWorld {
     }
 
     public void render(SpriteBatch batch, float screenWidth, float screenHeight){
-        terrain.render(batch, (int)screenWidth, (int)screenHeight);
+        terrain.render(batch);
         player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
+        batch.draw(chargeBar, screenWidth/4f, screenHeight/6f, player.getShootPower(), 13.6f);
         projectilePlayerHandler.render(batch);
 
     }
@@ -130,5 +146,21 @@ public class GameWorld {
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {
         return projectilePlayerHandler;
+    }
+
+    public Player getPlayer(){
+        return player;
+    }
+
+    public float getTimerPlayer(){
+        return playerTimer;
+    }
+
+    public float getBotTimer(){
+        return botTimer;
+    }
+
+    public boolean endGame(){
+        return ggwp;
     }
 }

@@ -56,7 +56,11 @@ public class Main extends Game {
         return creatednew;
     }
 
-    public void toMenu(){
+    public void toMenu(boolean newGameScreen){
         setScreen(menuScreen);
+        if (newGameScreen){
+            gameScreen.dispose();
+            gameScreen = null;
+        }
     }
 }
