@@ -26,7 +26,6 @@ public class GameWorld {
     private Player player;
     private TextureAtlas playerAtlas;
     private List<Character> characters;
-    private Texture chargeBar;
 
     private Texture bulletTexture;
     private TextureRegion bulletTextureRegion;
@@ -49,7 +48,7 @@ public class GameWorld {
         playerAtlas = new TextureAtlas(playerAtlasPath);
         //Gdx.app.log("debug", "after atlas load");
 
-        bulletTexture = new Texture("Projectile_Texture/projectile-greenrocket.png");
+        bulletTexture = new Texture("testRec.png");
         bulletTextureRegion = new TextureRegion(bulletTexture);
 
         characters = new ArrayList<>();
@@ -60,12 +59,10 @@ public class GameWorld {
 
         playerTimer = PCountFrom;
         botTimer = BotCountFrom;
-
-        chargeBar = new Texture("Player_Texture/ThanhLuc.png");
     }
 
     public void update(float dt) {
-        //hien tai ko dung` method nay`
+        //ko debug o? day
         
         player.update(dt, gravity);
 
@@ -77,6 +74,8 @@ public class GameWorld {
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);
+
+        //ko debug o? day
     }
 
     public void update(float dt, Viewport viewport) {
@@ -104,7 +103,7 @@ public class GameWorld {
         player.update(dt, gravity);
 
         if (player.getLastShotPower() != 0){
-            projectilePlayerHandler.fire(player, player.getLastShotPower(), 0f,1f, 136, 360, bulletTextureRegion);
+            projectilePlayerHandler.fire(player, player.getLastShotPower(), 0f,1f, 69, 360, bulletTextureRegion);
             player.setLastShotPower(0);
             playerTimer = -1;
         }
@@ -121,20 +120,20 @@ public class GameWorld {
     }
 
     public void render(SpriteBatch batch) {
-        terrain.render(batch);
-        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString()));
-        //tham so thu 2 truyen` vao` player.render() se tu dong lay' texture region cua trang thai tuong ung 
-        //trang thai ko co trong atlas thi crash :)
+       terrain.render(batch);
+        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
         
-        projectilePlayerHandler.render(batch);
+        projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
+
     }
 
     public void render(SpriteBatch batch, float screenWidth, float screenHeight){
+        //debug o? day
+
         terrain.render(batch);
         player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
-        batch.draw(chargeBar, screenWidth/4f, screenHeight/6f, player.getShootPower(), 13.6f);
-        projectilePlayerHandler.render(batch);
-
+        
+        projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
     }
 
     public void dispose(){

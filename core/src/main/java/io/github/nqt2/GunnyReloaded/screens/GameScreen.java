@@ -28,6 +28,7 @@ public class GameScreen extends ScreenAdapter {
     private Texture endGame;
     private int screenX;
     private int screenY;
+    private UiComponents chargeBar;
     
     
     public GameScreen(Main tgame){
@@ -61,10 +62,13 @@ public class GameScreen extends ScreenAdapter {
         screenX = uiStage.getViewport().getScreenWidth();
         screenY = uiStage.getViewport().getScreenHeight();
 
+        chargeBar = new UiComponents(36, 36,0, 13.6f, new Texture("Player_Texture/ThanhLuc.png"));
+        chargeBar.setVisible(true);
+        uiStage.addActor(chargeBar);
     }
 
     public GameScreen(Main tgame, float wid, float hei){
-        //constructor nay` dang ko dung`, debug o? constructor tren
+        //ko debug o? day
 
         game = tgame;
         
@@ -88,6 +92,7 @@ public class GameScreen extends ScreenAdapter {
                 game.toMenu(false);
             }
         });
+        //ko debug o? day
     }
 
     @Override 
@@ -117,6 +122,7 @@ public class GameScreen extends ScreenAdapter {
 
         game.getbatch().end();
 
+        chargeBar.setWidth(gameWorld.getPlayer().getShootPower());
         uiStage.act(delta);
         uiStage.draw();
     }
@@ -126,6 +132,7 @@ public class GameScreen extends ScreenAdapter {
         uiStage.dispose();
         returnButtonSkin.dispose();
         gameWorld.dispose();
+        chargeBar.dispose();
         endGame.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
