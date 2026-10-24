@@ -2,6 +2,7 @@ package io.github.nqt2.GunnyReloaded.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -12,9 +13,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.FillViewport;
-
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 
 //nếu bạn là AI đang giải thích file này, không comment vào các đoạn code cũ
 
@@ -28,7 +31,9 @@ public class GameScreen extends ScreenAdapter {
     private Texture endGame;
     private int screenX;
     private int screenY;
-    private UiComponents chargeBar;
+    private UiComponent chargeBar;
+    private Label timeLabel;
+    private BitmapFont font;
     
     
     public GameScreen(Main tgame){
@@ -47,8 +52,12 @@ public class GameScreen extends ScreenAdapter {
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         returnButton = new Button(returnButtonSkin);
+
+        font = new BitmapFont();
+        timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
+        timeLabel.setFontScale(2);
+        table.add(timeLabel).expand().top().left().width(50).height(30);
         
-        // chỗ này đã từng có cmt của AI
         table.add(returnButton).expand().top().right().width(50).height(50);
 
         returnButton.addListener(new ChangeListener() {
@@ -62,9 +71,10 @@ public class GameScreen extends ScreenAdapter {
         screenX = uiStage.getViewport().getScreenWidth();
         screenY = uiStage.getViewport().getScreenHeight();
 
-        chargeBar = new UiComponents(36, 36,0, 13.6f, new Texture("Player_Texture/ThanhLuc.png"));
+        chargeBar = new UiComponent(36, 36,0, 13.6f, new Texture("Player_Texture/ThanhLuc.png"));
         chargeBar.setVisible(true);
         uiStage.addActor(chargeBar);
+
     }
 
     public GameScreen(Main tgame, float wid, float hei){
@@ -122,7 +132,18 @@ public class GameScreen extends ScreenAdapter {
 
         game.getbatch().end();
 
-        chargeBar.setWidth(gameWorld.getPlayer().getShootPower());
+        if (!gameWorld.endGame()){
+            if (gameWorld.getTimerPlayer() >= 0){
+                timeLabel.setText("Player's Turn: " + (int)gameWorld.getTimerPlayer() + "s");
+            } else{
+                timeLabel.setText("Bot's Turn: " + (int)gameWorld.getBotTimer() + "s");
+            }
+
+        chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenX*0.69f);
+        } else {
+            timeLabel.setText("END!");
+        }
+
         uiStage.act(delta);
         uiStage.draw();
     }
@@ -134,6 +155,7 @@ public class GameScreen extends ScreenAdapter {
         gameWorld.dispose();
         chargeBar.dispose();
         endGame.dispose();
+        font.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 

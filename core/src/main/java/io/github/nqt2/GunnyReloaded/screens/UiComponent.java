@@ -2,18 +2,17 @@ package io.github.nqt2.GunnyReloaded.screens;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 
-public class UiComponents extends Actor implements Disposable{
+public class UiComponent extends Actor implements Disposable{
     private float x;
     private float y;
     private float width;
     private float height;
     private Texture uiTexture;
 
-    public UiComponents(float x, float y, float width, float height, Texture uiTexture) {
+    public UiComponent(float x, float y, float width, float height, Texture uiTexture) {
         this.x = x;
         this.y = y;
         this.width = width;
@@ -21,7 +20,7 @@ public class UiComponents extends Actor implements Disposable{
         this.uiTexture = uiTexture;
     }
 
-    public UiComponents(float x, float y, Texture uiTexture) {
+    public UiComponent(float x, float y, Texture uiTexture) {
         this(x, y, 0, 0, uiTexture);        
     }
 
