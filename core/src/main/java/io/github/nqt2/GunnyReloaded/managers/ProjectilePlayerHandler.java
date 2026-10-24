@@ -23,19 +23,6 @@ public class ProjectilePlayerHandler {
     /**
      * Kích hoạt hành động bắn đạn từ Player
      */
-    public void fire(Player player, float power, float windForce, TextureRegion bulletTexture) {
-        if (player == null) return;
-
-        // Tính toán vị trí nòng súng xuất phát (ở giữa Hitbox của Player)
-        float spawnX = player.getPosition().x + player.getBounds().width / 2f;
-        float spawnY = player.getPosition().y + player.getBounds().height / 2f;
-
-        float shootAngle = player.getShootAngle();
-
-        // Tạo viên đạn mới và đưa vào danh sách active
-        Projectile projectile = new Projectile(spawnX, spawnY, shootAngle, power, windForce, bulletTexture);
-        activeProjectiles.add(projectile);
-    }
 
     public void fire(Player player, float power, float windForce, float windeff, int exploseRadius, int dmg,  TextureRegion bulletTexture) {
         if (player == null) return;
@@ -50,6 +37,7 @@ public class ProjectilePlayerHandler {
         Projectile projectile = new Projectile(spawnX, spawnY, shootAngle, power, windForce, windeff, exploseRadius, dmg, bulletTexture);
         activeProjectiles.add(projectile);
     }
+
     /**
      * Vòng lặp cập nhật tối ưu (1 pass):
      * 1. Nhích vị trí đạn (Move)
@@ -82,6 +70,12 @@ public class ProjectilePlayerHandler {
     /**
      * Render toàn bộ đạn đang bay trên màn hình
      */
+    public void render(SpriteBatch batch, float spin) {
+        for (Projectile projectile : activeProjectiles) {
+            projectile.render(batch, spin, 10, 20);
+        }
+    }
+
     public void render(SpriteBatch batch) {
         for (Projectile projectile : activeProjectiles) {
             projectile.render(batch);

@@ -18,6 +18,7 @@ public class Projectile {
     // Thông số mac. dinh.
     private int explosionRadius = 35; // Bán kính đục hố
     private int damage = 200;
+    protected float spinRot = 0;
 
     // Trạng thái & Hiển thị
     private boolean isDestroyed = false;
@@ -104,6 +105,7 @@ public class Projectile {
     }
 
     public void render(SpriteBatch batch) {
+        //dan. aerodynamic
         if (isDestroyed || textureRegion == null) return;
 
         float width = 16f;  // Chiều rộng viên đạn
@@ -121,6 +123,24 @@ public class Projectile {
         width, height,            // Kích thước hiển thị
         1f, 1f,                   // Tỉ lệ Co/Giãn (Scale)
         rotation                  // Góc xoay
+        );
+    }
+
+    public void render(SpriteBatch batch, float spinSpeed, float width, float height) {
+        //dan. xoay
+        //spinSpeed: toc' do. goc' (do mixi/frame), am: clockwise, duong: counter-clockwise
+        if (isDestroyed || textureRegion == null) return;
+
+        spinRot += spinSpeed*velocity.len();
+
+        batch.draw(
+        textureRegion,
+        position.x - width / 2f,  // Đặt tâm đạn vào vị trí position.x
+        position.y - height / 2f, // Đặt tâm đạn vào vị trí position.y
+        width / 2f, height / 2f,  // Gốc xoay (Origin) nằm ở chính giữa viên đạn
+        width, height,            // Kích thước hiển thị
+        1f, 1f,                   // Tỉ lệ Co/Giãn (Scale)
+        spinRot             // Góc xoay
         );
     }
     
