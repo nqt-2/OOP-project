@@ -134,11 +134,24 @@ public abstract class Character {
         }
     }
     
-    public void render(SpriteBatch batch, TextureRegion textureRegion) {
+    public void render(SpriteBatch batch, TextureRegion characterSkin, TextureRegion angle) {
+        render(batch, characterSkin);
+
+        batch.draw(
+            angle,
+            position.x + bounds.width/2f, position.y + bounds.height/2f, //x, y: giua~ player
+            0, 5,//tam xoay giua~ day' hcn
+            127, 10,
+            1f, 1f,//ko co gian~, ko lat.
+            shootAngle
+        );
+    }
+
+    public void render(SpriteBatch batch, TextureRegion characterSkin) {
         float scaleX = isFacingRight ? 1f : -1f;
 
         batch.draw(
-            textureRegion,
+            characterSkin,
             position.x, position.y,
             bounds.width / 2f, 0f, // Origin X, Y (Giữa chân)
             bounds.width, bounds.height,

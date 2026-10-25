@@ -26,18 +26,18 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFont
 
 public class GameScreen extends ScreenAdapter {
     private final Main game;
+    private int screenX;
+    private int screenY;
     private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
     private GameWorld gameWorld;
     private Stage uiStage;
     private Skin returnButtonSkin;
     private Button returnButton;
-    private Texture endGame;
-    private int screenX;
-    private int screenY;
     private UiComponent chargeBar;
     private Label timeLabel;
     private BitmapFont font;
-    //private Skin fontSkin;
+    private Texture endGame;
+    private Texture angle;
     
     
     public GameScreen(Main tgame){
@@ -45,7 +45,7 @@ public class GameScreen extends ScreenAdapter {
 
         game = tgame;
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld("Player_Texture/PlayerStates.atlas");
+        gameWorld = new GameWorld("bigAtlas.atlas");
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
@@ -62,7 +62,7 @@ public class GameScreen extends ScreenAdapter {
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = 30;
         parameter.color = Color.RED;
-        BitmapFont font = generator.generateFont(parameter);
+        font = generator.generateFont(parameter);
 
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
@@ -138,6 +138,7 @@ public class GameScreen extends ScreenAdapter {
 
         //gameWorld.render(game.getbatch());
         gameWorld.render(game.getbatch(), screenX, screenY);
+        //game.getbatch().draw()
         if (gameWorld.endGame()) game.getbatch().draw(endGame, screenX*0.184f, screenY/4f, screenX*(1f-2*0.184f), screenY/2f);
 
         game.getbatch().end();

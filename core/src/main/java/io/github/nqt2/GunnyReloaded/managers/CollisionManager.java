@@ -24,10 +24,6 @@ public class CollisionManager {
 
         // 2. Cụm: Projectile vs Character
         for (Character character : characters) {
-            
-            if (character instanceof Player) { 
-            continue; // Bỏ qua người chơi chính, chỉ check va chạm với Enemy/Bot
-            }
 
             if (character.getBounds().contains(projectile.getPosition())) {
                 triggerExplosion(projectile, terrain, characters);

@@ -24,11 +24,10 @@ import java.util.List;
 public class GameWorld {
     private Terrain terrain;
     private Player player;
-    private TextureAtlas playerAtlas;
+    private TextureAtlas bigAtlas;
     private List<Character> characters;
-
-    private Texture bulletTexture;
     private TextureRegion bulletTextureRegion;
+    private TextureRegion AngleIndicator;
 
     private CollisionManager collisionManager;
     private ProjectilePlayerHandler projectilePlayerHandler;
@@ -41,15 +40,15 @@ public class GameWorld {
     public static final float PCountFrom = 16f;
     private static final float BotCountFrom = 3.6f;
 
-    public GameWorld(String playerAtlasPath){
+    public GameWorld(String bigAtlasPath){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
         player = new Player(369, 200, 200);
         //Gdx.app.log("debug", "right before atlas load");
-        playerAtlas = new TextureAtlas(playerAtlasPath);
+        bigAtlas = new TextureAtlas(bigAtlasPath);
         //Gdx.app.log("debug", "after atlas load");
 
-        bulletTexture = new Texture("testRec.png");
-        bulletTextureRegion = new TextureRegion(bulletTexture);
+        bulletTextureRegion = new TextureRegion(bigAtlas.findRegion("projectile-rock"));
+        AngleIndicator = new TextureRegion(bigAtlas.findRegion("AngleIndicator"));
 
         characters = new ArrayList<>();
         characters.add(player);
@@ -120,7 +119,7 @@ public class GameWorld {
 
     public void render(SpriteBatch batch) {
        terrain.render(batch);
-        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
+        player.render(batch, bigAtlas.findRegion(player.getCurrentState().toString())); 
         
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
 
@@ -130,16 +129,14 @@ public class GameWorld {
         //debug o? day
 
         terrain.render(batch);
-        player.render(batch, playerAtlas.findRegion(player.getCurrentState().toString())); 
+        player.render(batch, bigAtlas.findRegion(player.getCurrentState().toString()), AngleIndicator);
         
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
     }
 
     public void dispose(){
         terrain.dispose();
-        playerAtlas.dispose();
-        bulletTexture.dispose();
-        
+        bigAtlas.dispose();        
     }
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {

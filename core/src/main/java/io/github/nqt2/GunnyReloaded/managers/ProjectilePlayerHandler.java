@@ -32,6 +32,10 @@ public class ProjectilePlayerHandler {
         float spawnY = player.getPosition().y + player.getBounds().height / 2f;
 
         float shootAngle = player.getShootAngle();
+        //
+        float hitBoxRadius = (float)Math.sqrt(player.getBounds().width*player.getBounds().width + player.getBounds().height*player.getBounds().height)/2;
+        spawnX += hitBoxRadius*(float)Math.cos(Math.toRadians(shootAngle));
+        spawnY += hitBoxRadius*(float)Math.sin(Math.toRadians(shootAngle));
 
         // Tạo viên đạn mới và đưa vào danh sách active
         Projectile projectile = new Projectile(spawnX, spawnY, shootAngle, power, windForce, windeff, exploseRadius, dmg, bulletTexture);
@@ -67,9 +71,8 @@ public class ProjectilePlayerHandler {
             }
         }
     }
-    /**
-     * Render toàn bộ đạn đang bay trên màn hình
-     */
+    
+
     public void render(SpriteBatch batch, float spin) {
         for (Projectile projectile : activeProjectiles) {
             projectile.render(batch, spin, 10, 20);
