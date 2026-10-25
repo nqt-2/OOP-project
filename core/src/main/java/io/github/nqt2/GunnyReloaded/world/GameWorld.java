@@ -97,7 +97,6 @@ public class GameWorld {
             playerTimer = PCountFrom;
             botTimer = BotCountFrom;
             player.refillStamina();
-            Gdx.app.log("Gameworld", "next turn");
         }
 
         player.update(dt, gravity);
