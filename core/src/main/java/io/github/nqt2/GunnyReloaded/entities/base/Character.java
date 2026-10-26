@@ -189,6 +189,15 @@ public abstract class Character {
         }
     }
 
+    public void shoot() {
+        // RULE: Không thể bắn khi đang rơi, đang bắn, bị thương hoặc đã chết
+        if (isInputLocked()) return;
+
+        // Dừng mọi chuyển động ngang và chuyển sang trạng thái SHOOTING
+        this.velocity.x = 0;
+        setCurrentState(State.SHOOTING);
+    }
+
     public void changeAngle(float deltaAngle) {
         this.shootAngle = Math.max(-90, Math.min(180, this.shootAngle + deltaAngle));
     }
