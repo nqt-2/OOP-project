@@ -18,7 +18,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 
@@ -37,7 +36,6 @@ public class GameScreen extends ScreenAdapter {
     private Label timeLabel;
     private BitmapFont font;
     private Texture endGame;
-    private Texture angle;
     
     
     public GameScreen(Main tgame){

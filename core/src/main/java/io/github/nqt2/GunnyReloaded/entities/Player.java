@@ -1,8 +1,11 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
@@ -15,6 +18,10 @@ public class Player extends Character {
     public static final float PLAYER_HEIGHT = 64f;
     public static final int DEFAULT_MAX_HP = 1000;
 
+    // Hệ số quy đổi lực bắn (0 -> 100) sang vận tốc thực tế (ví dụ 100 lực * 10 = 1000 pixel/s)
+    // Vì gravity của Projectile là -980f khá nặng, cần nhân hệ số này để đạn bay đủ xa
+    public static final float POWER_MULTIPLIER = 10f;
+
     private final float moveSpeed = 100f;   // Tốc độ bò (100 pixels / giây)
     private final float angleSpeed = 45f;   // Tốc độ chỉnh góc (45 độ / giây)
     
@@ -22,6 +29,7 @@ public class Player extends Character {
     private float shootPower = 0f;          // Lực bắn từ 0 -> 100
     private float lastShotPower = 0f;       // Lưu lại lực bắn của phát vừa nhả phím
     private boolean isCharging = false;
+    private boolean isReadyToShoot = false; // Cờ báo cho GameWorld biết vừa nhả phím SPACE
     private static final float CHARGE_SPEED = 50f; // Tốc độ chạy thanh lực (50% / giây)
 
     // Constructor mặc định cố định 64x64 và 1000 HP
@@ -111,7 +119,81 @@ public class Player extends Character {
         shootPower = 0f;
         
         // Gọi hàm shoot() của Character để khóa di chuyển và bật State.SHOOTING
-        //shoot();
+        super.shoot();
+        isReadyToShoot = true;
+    }
+
+    // ==================== CÁC HÀM BẮN ĐẠN (KHỚP VỚI 3 CONSTRUCTOR CỦA PROJECTILE) ====================
+
+    /**
+     * 1. Bắn đạn với thông số mặc định của Projectile (explosionRadius = 35, damage = 200)
+     */
+    public void shoot(float windForce, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
+        super.shoot();
+        isReadyToShoot = false;
+
+        Vector2 spawnPos = getBulletSpawnPosition();
+        float actualAngle = getActualShootAngle();
+        float actualPower = lastShotPower * POWER_MULTIPLIER;
+
+        Projectile p = new Projectile(
+            spawnPos.x, 
+            spawnPos.y, 
+            actualAngle, 
+            actualPower, 
+            windForce, 
+            bulletTexture
+        );
+        activeProjectiles.add(p);
+    }
+
+    /**
+     * 2. Bắn đạn với bán kính nổ (explosrad) và sát thương (dmg) tùy chỉnh
+     */
+    public void shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
+        super.shoot();
+        isReadyToShoot = false;
+
+        Vector2 spawnPos = getBulletSpawnPosition();
+        float actualAngle = getActualShootAngle();
+        float actualPower = lastShotPower * POWER_MULTIPLIER;
+
+        Projectile p = new Projectile(
+            spawnPos.x, 
+            spawnPos.y, 
+            actualAngle, 
+            actualPower, 
+            windForce, 
+            explosrad, 
+            dmg, 
+            bulletTexture
+        );
+        activeProjectiles.add(p);
+    }
+
+    /**
+     * 3. Bắn đạn tùy chỉnh đầy đủ: hệ số ăn gió (windEffectiveness), bán kính nổ (explosrad), sát thương (dmg)
+     */
+    public void shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
+        super.shoot();
+        isReadyToShoot = false;
+
+        Vector2 spawnPos = getBulletSpawnPosition();
+        float actualAngle = getActualShootAngle();
+        float actualPower = lastShotPower * POWER_MULTIPLIER;
+
+        Projectile p = new Projectile(
+            spawnPos.x, 
+            spawnPos.y, 
+            actualAngle, 
+            actualPower, 
+            windForce, 
+            windEffectiveness, 
+            explosrad, 
+            dmg, 
+            bulletTexture
+        );
+        activeProjectiles.add(p);
     }
 
     // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
@@ -127,4 +209,5 @@ public class Player extends Character {
     public float getLastShotPower() { return lastShotPower; }
     public void setLastShotPower(float chim) {lastShotPower = chim;}
     public boolean isCharging() { return isCharging; }
+    public boolean isReadyToShoot() { return isReadyToShoot; }
 }
