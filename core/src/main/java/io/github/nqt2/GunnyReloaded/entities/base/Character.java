@@ -1,8 +1,10 @@
 package io.github.nqt2.GunnyReloaded.entities.base;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
@@ -43,14 +45,33 @@ public abstract class Character {
     protected float maxStamina = 100f, currentStamina = 100f;
     protected float shootAngle = 30f; // Góc bắn tương đối so với thân (0 -> 90 độ)
 
-    public Character(float startX, float startY, float width, float height, int maxHp) {
+    protected Animation<TextureRegion> idleAnim;
+    protected Animation<TextureRegion> walkAnim;
+    protected Animation<TextureRegion> fallAnim;
+    protected Animation<TextureRegion> shootAnim;
+    protected Animation<TextureRegion> hitAnim;
+    protected TextureAtlas allAnim;
+    protected TextureRegion curFrame;
+
+    public Character(float startX, float startY, float width, float height, int maxHp, TextureAtlas atlas) {
         this.position = new Vector2(startX, startY);
         this.velocity = new Vector2(0, 0);
         this.bounds = new Rectangle(startX, startY, width, height);
         
+        idleAnim = new Animation<TextureRegion>(0.5f, atlas.findRegions("IDLEv1"));
+        walkAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("WALKv1"));
+        fallAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("FALLINGv1"));
+        shootAnim = new Animation<TextureRegion>(0.1f, atlas.findRegions("SHOOTINGv1"));
+        hitAnim = new Animation<TextureRegion>(0.1f, atlas.findRegions("HITv1"));
+        allAnim = atlas;
+
         this.maxHp = maxHp;
         this.currentHp = maxHp;
         this.currentState = State.IDLE;
+    }
+
+    public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
+        this(startX, startY, width, height, maxHp, new TextureAtlas(atlasPath));
     }
 
     public void update(float dt, float gravity) {
@@ -104,6 +125,7 @@ public abstract class Character {
         switch (currentState) {
             case WALK:
                 // Không thao tác di chuyển và đang đứng trên đất -> về IDLE
+                curFrame = walkAnim.getKeyFrame(stateTime, true);
                 if (velocity.x == 0) {
                     setCurrentState(State.IDLE);
                 }
@@ -111,6 +133,7 @@ public abstract class Character {
 
             case SHOOTING:
                 // RULE [SHOOTING]: Chờ animation bắn kết thúc mới quay lại IDLE
+                curFrame = shootAnim.getKeyFrame(stateTime, true);
                 if (stateTime >= SHOOT_ANIM_DURATION) {
                     setCurrentState(State.IDLE);
                 }
@@ -118,6 +141,7 @@ public abstract class Character {
 
             case HIT:
                 // RULE [HIT]: Chạy xong hiệu ứng giật lùi / ngửa người -> dừng lại và về IDLE
+                curFrame = hitAnim.getKeyFrame(stateTime, true);
                 if (stateTime >= HIT_ANIM_DURATION) {
                     velocity.x = 0;
                     setCurrentState(State.IDLE);
@@ -126,16 +150,18 @@ public abstract class Character {
 
             case FALLING:
                 // Nếu đã chạm đất (isGrounded == true) -> thoát FALLING về IDLE
+                curFrame = fallAnim.getKeyFrame(stateTime, true);
                 setCurrentState(State.IDLE);
                 break;
 
             default:
+                curFrame = idleAnim.getKeyFrame(stateTime, true);
                 break;
         }
     }
     
-    public void render(SpriteBatch batch, TextureRegion characterSkin, TextureRegion angle) {
-        render(batch, characterSkin);
+    public void render(SpriteBatch batch, TextureRegion angle) {
+        render(batch);
 
         batch.draw(
             angle,
@@ -147,11 +173,11 @@ public abstract class Character {
         );
     }
 
-    public void render(SpriteBatch batch, TextureRegion characterSkin) {
+    public void render(SpriteBatch batch) {
         float scaleX = isFacingRight ? 1f : -1f;
 
         batch.draw(
-            characterSkin,
+            curFrame,
             position.x, position.y,
             bounds.width / 2f, 0f, // Origin X, Y (Giữa chân)
             bounds.width, bounds.height,
@@ -233,6 +259,7 @@ public abstract class Character {
         this.currentStamina = this.maxStamina;
     }
 
+    //set state va` reset stateTime
     public void setCurrentState(State newState) {
         if (this.currentState != newState) {
             this.currentState = newState;
@@ -259,6 +286,10 @@ public abstract class Character {
         }
     }
 
+    public void dispose(){
+        if (allAnim != null) allAnim.dispose();
+    }
+
     // Getters & Setters deo' can` giai thich
     public Vector2 getPosition() { return position; }
     public Vector2 getVelocity() { return velocity; }
@@ -281,4 +312,8 @@ public abstract class Character {
     
     public State getCurrentState() { return currentState; }
     public float getStateTime() { return stateTime; }
+    public void kill(){
+        currentState = State.DEAD;
+        curFrame = allAnim.findRegion("DEADv1");
+    }
 }

@@ -38,11 +38,11 @@ public class GameWorld {
     private boolean ggwp = false;
 
     public static final float PCountFrom = 16f;
-    private static final float BotCountFrom = 3.6f;
+    private static final float BotCountFrom = 6f;
 
     public GameWorld(String bigAtlasPath){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
-        player = new Player(369, 200, 200);
+        player = new Player(369, 200, 200, "Player_Texture/playerAtlas.atlas");
         //Gdx.app.log("debug", "right before atlas load");
         bigAtlas = new TextureAtlas(bigAtlasPath);
         //Gdx.app.log("debug", "after atlas load");
@@ -81,15 +81,17 @@ public class GameWorld {
         if (ggwp) return;
 
         if (player.getCurrentState().toString() == "DEAD"){
+            player.kill();
             ggwp = true;
             return;
         }
 
         if (playerTimer > 0){
-            player.handleInput(dt);
+            player.handleInput(dt, true);
             playerTimer -= dt;
         }
         else if (botTimer > 0){
+            player.handleInput(dt, false);
             botTimer -= dt;
             //bot.update() lam` gi` do'
         } else{
@@ -129,7 +131,7 @@ public class GameWorld {
         //debug o? day
 
         terrain.render(batch);
-        player.render(batch, bigAtlas.findRegion(player.getCurrentState().toString()), AngleIndicator);
+        player.render(batch, AngleIndicator);
         
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
     }

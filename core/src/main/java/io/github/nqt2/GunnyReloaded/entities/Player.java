@@ -2,6 +2,7 @@ package io.github.nqt2.GunnyReloaded.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
@@ -24,22 +25,30 @@ public class Player extends Character {
     private static final float CHARGE_SPEED = 50f; // Tốc độ chạy thanh lực (50% / giây)
 
     // Constructor mặc định cố định 64x64 và 1000 HP
-    public Player(float x, float y) {
-        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, DEFAULT_MAX_HP);
+    public Player(float x, float y, String atlasPath) {
+        this(x, y, DEFAULT_MAX_HP, atlasPath);
     }
 
-    // Constructor cho phép tùy chỉnh lượng máu (nhưng vẫn khóa cứng kích thước 64x64)
-    public Player(float x, float y, int maxHp) {
-        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, maxHp);
+    public Player(float x, float y, int maxHP, String atlasPath){
+        this(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, maxHP, atlasPath);
+    }
+
+    // Constructor cho phép tùy chỉnh lượng máu 
+    public Player(float x, float y, float width, float height, int maxHP, TextureAtlas atlas) {
+        super(x, y, width, height, maxHP, atlas);        
+    }
+
+    public Player(float x, float y, float width, float height, int maxHP, String atlasPath) {
+        super(x, y, width, height, maxHP, atlasPath);        
     }
 
     @Override
     public void update(float dt, float gravity) {
-        // Xử lý phím bấm trước khi Character cập nhật vị trí và reset velocity.x = 0
+        
         super.update(dt, gravity);
     }
 
-    public void handleInput(float dt) {
+    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn) {
         // RULE: Nếu đang FALLING, SHOOTING, HIT hoặc DEAD thì khóa toàn bộ phím điều khiển
         if (isInputLocked()) {
             isCharging = false;
@@ -48,7 +57,7 @@ public class Player extends Character {
         }
 
         // 1. Xử lý nhấn giữ phím SPACE để gồng lực bắn
-        if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && inTurn) {
             isCharging = true;
             // Đang gồng lực thì đứng im (chuyển về IDLE nếu trước đó đang WALK)
             move(0); 
@@ -70,10 +79,10 @@ public class Player extends Character {
 
         // 2. Xử lý di chuyển Trái / Phải (Chỉ chạy khi không giữ SPACE)
         float speed = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
+        if (Gdx.input.isKeyPressed(left) && inTurn) {
             speed -= moveSpeed;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
+        if (Gdx.input.isKeyPressed(right) && inTurn) {
             speed += moveSpeed;
         }
         
@@ -83,12 +92,16 @@ public class Player extends Character {
         }
 
         // 3. Xử lý chỉnh góc bắn Lên / Xuống (nhân với dt để mượt ở mọi FPS)
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+        if (Gdx.input.isKeyPressed(up)) {
             changeAngle(angleSpeed * dt);
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
+        if (Gdx.input.isKeyPressed(down)) {
             changeAngle(-angleSpeed * dt);
         }
+    }
+
+    public void handleInput(float dt, boolean inTurn){
+        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn);
     }
 
     // Thực hiện nhả đạn và chuyển sang trạng thái SHOOTING
