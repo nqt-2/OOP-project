@@ -18,10 +18,6 @@ public class Player extends Character {
     public static final float PLAYER_HEIGHT = 64f;
     public static final int DEFAULT_MAX_HP = 1000;
 
-    // Hệ số quy đổi lực bắn (0 -> 100) sang vận tốc thực tế (ví dụ 100 lực * 10 = 1000 pixel/s)
-    // Vì gravity của Projectile là -980f khá nặng, cần nhân hệ số này để đạn bay đủ xa
-    public static final float POWER_MULTIPLIER = 10f;
-
     private final float moveSpeed = 100f;   // Tốc độ bò (100 pixels / giây)
     private final float angleSpeed = 45f;   // Tốc độ chỉnh góc (45 độ / giây)
     
@@ -124,51 +120,11 @@ public class Player extends Character {
     }
 
     // ==================== CÁC HÀM BẮN ĐẠN (KHỚP VỚI 3 CONSTRUCTOR CỦA PROJECTILE) ====================
-
-    /**
-     * 1. Bắn đạn với thông số mặc định của Projectile (explosionRadius = 35, damage = 200)
-     */
-    public void shoot(float windForce, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
-        super.shoot();
-        isReadyToShoot = false;
-
-        Vector2 spawnPos = getBulletSpawnPosition();
-        float actualAngle = getActualShootAngle();
-        float actualPower = lastShotPower * POWER_MULTIPLIER;
-
-        Projectile p = new Projectile(
-            spawnPos.x, 
-            spawnPos.y, 
-            actualAngle, 
-            actualPower, 
-            windForce, 
-            bulletTexture
-        );
-        activeProjectiles.add(p);
-    }
-
     /**
      * 2. Bắn đạn với bán kính nổ (explosrad) và sát thương (dmg) tùy chỉnh
      */
     public void shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
-        super.shoot();
-        isReadyToShoot = false;
-
-        Vector2 spawnPos = getBulletSpawnPosition();
-        float actualAngle = getActualShootAngle();
-        float actualPower = lastShotPower * POWER_MULTIPLIER;
-
-        Projectile p = new Projectile(
-            spawnPos.x, 
-            spawnPos.y, 
-            actualAngle, 
-            actualPower, 
-            windForce, 
-            explosrad, 
-            dmg, 
-            bulletTexture
-        );
-        activeProjectiles.add(p);
+        shoot(windForce, 1, explosrad, dmg, bulletTexture, activeProjectiles);
     }
 
     /**
@@ -180,7 +136,7 @@ public class Player extends Character {
 
         Vector2 spawnPos = getBulletSpawnPosition();
         float actualAngle = getActualShootAngle();
-        float actualPower = lastShotPower * POWER_MULTIPLIER;
+        float actualPower = lastShotPower;
 
         Projectile p = new Projectile(
             spawnPos.x, 
@@ -194,14 +150,21 @@ public class Player extends Character {
             bulletTexture
         );
         activeProjectiles.add(p);
+        lastShotPower = 0;
     }
 
     // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
     public Vector2 getBulletSpawnPosition() {
-        return new Vector2(
+        Vector2 sp = new Vector2(
             position.x + PLAYER_WIDTH / 2f,
             position.y + PLAYER_HEIGHT / 2f
         );
+        float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
+        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(shootAngle));
+        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(shootAngle));
+
+        return sp;
+
     }
 
     // ==================== GETTERS CHO UI & GAMEWORLD ====================

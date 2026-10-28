@@ -80,6 +80,12 @@ public class GameWorld {
     public void update(float dt, Viewport viewport) {
         if (ggwp) return;
 
+        //camera đi theo player
+        viewport.getCamera().position.set(player.getPosition(), 0);
+        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
+        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
+        viewport.getCamera().update();
+
         if (player.getCurrentState().toString() == "DEAD"){
             player.kill();
             ggwp = true;
@@ -103,20 +109,12 @@ public class GameWorld {
         player.update(dt, gravity);
 
         if (player.getLastShotPower() != 0){
-            projectilePlayerHandler.fire(player, player.getLastShotPower(), 0f,1f, 69, 360, bulletTextureRegion);
-            player.setLastShotPower(0);
+            player.shoot(0, 69, 360, bulletTextureRegion, projectilePlayerHandler.getActiveProjectiles());
             playerTimer = -1;
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
         projectilePlayerHandler.update(dt, terrain, characters);
-
-        //camera đi theo player
-        viewport.getCamera().position.set(player.getPosition(), 0);
-        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
-        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
-        viewport.getCamera().update();
-
     }
 
     public void render(SpriteBatch batch) {

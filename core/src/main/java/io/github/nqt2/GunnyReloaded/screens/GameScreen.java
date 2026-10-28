@@ -128,6 +128,7 @@ public class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         gameWorld.update(delta, viewport);
+        uiStage.act(delta);
                     
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
@@ -152,8 +153,6 @@ public class GameScreen extends ScreenAdapter {
         } else {
             timeLabel.setText("END!");
         }
-
-        uiStage.act(delta);
         uiStage.draw();
     }
 
