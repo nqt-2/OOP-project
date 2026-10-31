@@ -117,8 +117,19 @@ public class GameWorld {
             playerTimer = -1;
         }
 
-        // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
+        // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Manager
         projectilePlayerHandler.update(dt, terrain, characters);
+<<<<<<< HEAD
+=======
+        collisionManager.updateCharacterPhysics(characters, terrain, dt);
+
+        //camera đi theo player
+        viewport.getCamera().position.set(player.getPosition(), 0);
+        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
+        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
+        viewport.getCamera().update();
+
+>>>>>>> refs/remotes/origin/player-terrain
     }
 
     public void render(SpriteBatch batch) {
@@ -133,8 +144,18 @@ public class GameWorld {
         //debug o? day
 
         terrain.render(batch);
+<<<<<<< HEAD
         player.render(batch, AngleIndicator);
         
+=======
+        TextureRegion region = bigAtlas.findRegion(player.getCurrentState().toString());
+        if (region == null) {
+            region = bigAtlas.findRegion("IDLE"); // Fallback tạm thời để không bị mất hình
+        }
+        if (region != null) {
+            player.render(batch, region, AngleIndicator);
+        }
+>>>>>>> refs/remotes/origin/player-terrain
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
     }
 
