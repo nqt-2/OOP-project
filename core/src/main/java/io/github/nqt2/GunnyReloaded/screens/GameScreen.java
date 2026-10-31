@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.FillViewport;
@@ -18,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 
@@ -25,64 +27,82 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFont
 
 public class GameScreen extends ScreenAdapter {
     private final Main game;
-    private int screenX;
-    private int screenY;
+    private int screenW;
+    private int screenH;
     private ScreenViewport viewport; // Sử dụng duy nhất 1 ScreenViewport cho toàn bộ Game
     private GameWorld gameWorld;
+
     private Stage uiStage;
+    private Table table;
     private Skin returnButtonSkin;
     private Button returnButton;
-    private UiComponent chargeBar;
+    private Skin backButtonSkin;
+    private Button backButton;
+
     private Label timeLabel;
     private BitmapFont font;
-    private Texture endGame;
+    
+    private TextureAtlas bigAtlas;
+
+    private UiComponent chargeBar;
+    private UiComponent endGame;
     
     
     public GameScreen(Main tgame){
 //debug o? day (dang dung` cons nay`)
 
         game = tgame;
+        bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld("bigAtlas.atlas");
+        gameWorld = new GameWorld(bigAtlas);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
 
-        Table table = new Table();
+        table = new Table();
         table.setFillParent(true);
         uiStage.addActor(table);
 
         returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
         returnButton = new Button(returnButtonSkin);
+        returnButton.addListener(new ChangeListener() {
+            @Override 
+            public void changed(ChangeEvent event, Actor actor){
+                game.toMenu(true); // true de? luon reset
+            }
+        });
 
+        backButtonSkin = new Skin(Gdx.files.internal("Game_Texture/backButtonSkin.json"));
+        backButton = new Button(backButtonSkin);
+        backButton.addListener(new ChangeListener() {
+            @Override 
+            public void changed(ChangeEvent event, Actor actor){
+                game.toMenu(gameWorld.endGame());//chi? reset khi gameover
+            }
+        });
+        table.add(backButton).top().left().width(50).height(50);
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Game_Texture/SourceSansPro-Regular.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = 30;
         parameter.color = Color.RED;
         font = generator.generateFont(parameter);
-
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
-        table.add(timeLabel).expand().top().left().width(50).height(30);
-        
-        table.add(returnButton).expand().top().right().width(50).height(50);
+        table.add(timeLabel).expand().align(3).width(69).height(30);
 
-        returnButton.addListener(new ChangeListener() {
-            @Override 
-            public void changed(ChangeEvent event, Actor actor){
-                game.toMenu(gameWorld.endGame());
-            }
-        });
+        screenW = uiStage.getViewport().getScreenWidth();
+        screenH = uiStage.getViewport().getScreenHeight();
 
-        endGame = new Texture("Game_Texture/Gameover.png");
-        screenX = uiStage.getViewport().getScreenWidth();
-        screenY = uiStage.getViewport().getScreenHeight();
+        endGame = new UiComponent(0,0, 1069, 690,bigAtlas.findRegion("Gameover"));
+        uiStage.addActor(endGame);
+        endGame.setVisible(false);
 
-        chargeBar = new UiComponent(36, 36,0, 13.6f, new Texture("Player_Texture/ThanhLuc.png"));
+        chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
         chargeBar.setVisible(true);
         uiStage.addActor(chargeBar);
 
+        table.add(returnButton).expand().top().right().width(50).height(50);
     }
 
     public GameScreen(Main tgame, float wid, float hei){
@@ -119,8 +139,8 @@ public class GameScreen extends ScreenAdapter {
         
         uiStage.getViewport().update(width, height, true); 
         viewport.update(width, height, true);
-        screenX = uiStage.getViewport().getScreenWidth();
-        screenY = uiStage.getViewport().getScreenHeight();
+        screenW = uiStage.getViewport().getScreenWidth();
+        screenH = uiStage.getViewport().getScreenHeight();
     }
 
     @Override 
@@ -129,6 +149,7 @@ public class GameScreen extends ScreenAdapter {
 
         gameWorld.update(delta, viewport);
         uiStage.act(delta);
+        endGame.alignCenter(screenW, screenH, screenW/9, screenH/7);
                     
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
@@ -136,11 +157,12 @@ public class GameScreen extends ScreenAdapter {
         game.getbatch().begin();
 
         //gameWorld.render(game.getbatch());
-        gameWorld.render(game.getbatch(), screenX, screenY);
+        gameWorld.render(game.getbatch(), screenW, screenH);
         //game.getbatch().draw()
-        if (gameWorld.endGame()) game.getbatch().draw(endGame, screenX*0.184f, screenY/4f, screenX*(1f-2*0.184f), screenY/2f);
 
         game.getbatch().end();
+
+        if (!endGame.isVisible() && gameWorld.endGame()) endGame.setVisible(true);
 
         if (!gameWorld.endGame()){
             if (gameWorld.getTimerPlayer() >= 0){
@@ -149,7 +171,7 @@ public class GameScreen extends ScreenAdapter {
                 timeLabel.setText("Bot's Turn: " + (int)gameWorld.getBotTimer() + "s");
             }
 
-        chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenX*0.69f);
+        chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenW*0.69f);
         } else {
             timeLabel.setText("END!");
         }
@@ -160,10 +182,10 @@ public class GameScreen extends ScreenAdapter {
     public void dispose(){
         uiStage.dispose();
         returnButtonSkin.dispose();
+        backButtonSkin.dispose();
         gameWorld.dispose();
-        chargeBar.dispose();
-        endGame.dispose();
         font.dispose();
+        if (bigAtlas != null) bigAtlas.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 

@@ -167,9 +167,9 @@ public abstract class Character {
             angle,
             position.x + bounds.width/2f, position.y + bounds.height/2f, //x, y: giua~ player
             0, 5,//tam xoay giua~ day' hcn
-            127, 10,
+            21860/153, 10, //ti? le. kich' co~ anh?
             1f, 1f,//ko co gian~, ko lat.
-            shootAngle
+            getActualShootAngle()
         );
     }
 

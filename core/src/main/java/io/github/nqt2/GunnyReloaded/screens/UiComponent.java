@@ -1,18 +1,18 @@
 package io.github.nqt2.GunnyReloaded.screens;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-public class UiComponent extends Actor implements Disposable{
+public class UiComponent extends Actor{
     private float x;
     private float y;
     private float width;
     private float height;
-    private Texture uiTexture;
+    private TextureRegion uiTexture;
 
-    public UiComponent(float x, float y, float width, float height, Texture uiTexture) {
+    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture) {
         this.x = x;
         this.y = y;
         this.width = width;
@@ -20,8 +20,12 @@ public class UiComponent extends Actor implements Disposable{
         this.uiTexture = uiTexture;
     }
 
-    public UiComponent(float x, float y, Texture uiTexture) {
+    public UiComponent(float x, float y, TextureRegion uiTexture) {
         this(x, y, 0, 0, uiTexture);        
+    }
+
+    public UiComponent(TextureRegion uiTexture){
+        this(0,0,uiTexture);
     }
 
     public void setSize(float w, float h){
@@ -39,8 +43,10 @@ public class UiComponent extends Actor implements Disposable{
         batch.draw(uiTexture, x, y, width, height);
     }
 
-    @Override 
-    public void dispose(){
-        uiTexture.dispose();
+    public void alignCenter(int screenWidth, int screenHeight, int fromLeft, int fromBot){
+        x = fromLeft;
+        y = fromBot;
+        width = screenWidth - 2*fromLeft;
+        height = screenHeight - 2*fromBot;
     }
 }

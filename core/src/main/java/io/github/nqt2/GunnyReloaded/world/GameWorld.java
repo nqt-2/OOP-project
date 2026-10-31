@@ -40,11 +40,15 @@ public class GameWorld {
     public static final float PCountFrom = 16f;
     private static final float BotCountFrom = 6f;
 
-    public GameWorld(String bigAtlasPath){
+    public  GameWorld(String atlasPath){
+        this(new TextureAtlas(atlasPath));
+    }
+
+    public GameWorld(TextureAtlas atlas){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
         player = new Player(369, 200, 200, "Player_Texture/playerAtlas.atlas");
         //Gdx.app.log("debug", "right before atlas load");
-        bigAtlas = new TextureAtlas(bigAtlasPath);
+        bigAtlas = atlas;
         //Gdx.app.log("debug", "after atlas load");
 
         bulletTextureRegion = new TextureRegion(bigAtlas.findRegion("projectile-rock"));

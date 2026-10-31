@@ -160,8 +160,8 @@ public class Player extends Character {
             position.y + PLAYER_HEIGHT / 2f
         );
         float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
-        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(shootAngle));
-        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(shootAngle));
+        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(getActualShootAngle()));
+        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(getActualShootAngle()));
 
         return sp;
 
