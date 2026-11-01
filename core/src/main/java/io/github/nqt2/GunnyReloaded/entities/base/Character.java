@@ -8,6 +8,8 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import io.github.nqt2.GunnyReloaded.world.Terrain;
+
 public abstract class Character {
     // 1. Hệ thống Trạng thái chuẩn theo bảng thiết kế
     public enum State { 
@@ -25,7 +27,7 @@ public abstract class Character {
     protected static final float SHOOT_ANIM_DURATION = 0.5f;
     protected static final float HIT_ANIM_DURATION = 0.4f;
     protected static final float HIT_KNOCKBACK_SPEED = 40f; // Tốc độ giật lùi nhẹ khi trúng đạn
-
+    protected static final float MAX_CLIMB = 12f;
     // Hằng số vật lý cơ bản
     //protected static final float GRAVITY = -600f;
     protected static final float STAMINA_COST_PER_SEC = 20f;
@@ -54,6 +56,8 @@ public abstract class Character {
     protected TextureRegion curFrame;
 
     public Character(float startX, float startY, float width, float height, int maxHp, TextureAtlas atlas) {
+        if (atlas == null) throw new NullPointerException("[Character line 59] ngu, atlas null");
+
         this.position = new Vector2(startX, startY);
         this.velocity = new Vector2(0, 0);
         this.bounds = new Rectangle(startX, startY, width, height);
@@ -68,13 +72,14 @@ public abstract class Character {
         this.maxHp = maxHp;
         this.currentHp = maxHp;
         this.currentState = State.IDLE;
+        curFrame = idleAnim.getKeyFrame(stateTime, true);
     }
 
     public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
         this(startX, startY, width, height, maxHp, new TextureAtlas(atlasPath));
     }
 
-    public void update(float dt, float gravity) {
+    public void update(float dt, float gravity, Terrain terrain) {
         // Bắt buộc tăng stateTime ở mọi frame (kể cả khi DEAD để phát animation chết/biến mất)
         stateTime += dt;
 
@@ -84,16 +89,35 @@ public abstract class Character {
             return;
         }
 
+        if (position.y < 36f){
+            kill();
+            return;
+        }
+
         // RULE [FALLING]: Bắt buộc chuyển sang FALLING khi isGrounded == false (bị đục đất bên dưới)
         if (!isGrounded) {
-            if (currentState != State.FALLING) {
-                setCurrentState(State.FALLING);
-            }
-            velocity.x = 0; // Khóa di chuyển ngang khi đang rơi tự do
+            if (velocity.y < -13.6f) setCurrentState(State.FALLING);
+            //velocity.x -= dt; //giam? dan` vt ngang khi đang rơi tự do
             velocity.y += gravity * dt;
-        } else if (velocity.y < 0) {
-            velocity.y = 0;
+
+            // Kiểm tra chạm đất
+            if (terrain.isSolid(position.x, position.y)) {
+                // Đẩy nhân vật lên khỏi bề mặt đất
+                while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
+                    position.y += 1f;
+                }
+                if (velocity.y < 0f)velocity.y = 0f;
+                //vx = 0f;
+                isGrounded = true;
+            }
+        } else {
+            if (!terrain.isSolid(position.x, position.y - 1f)) {
+                isGrounded = false;
+            }
         }
+
+        position.add(velocity.x * dt, velocity.y * dt);
+        bounds.setPosition(position.x, position.y);
 
         // Xử lý trừ Stamina khi đang WALK trên mặt đất
         if (currentState == State.WALK && velocity.x != 0 && isGrounded) {
@@ -102,16 +126,11 @@ public abstract class Character {
                 velocity.x = 0; // Hết thể lực thì dừng lại
             }
         }
-
-        // Cập nhật vị trí và đồng bộ Hitbox
-        position.add(velocity.x * dt, velocity.y * dt);
-        bounds.setPosition(position.x, position.y);
         
-        // Kiểm tra và cập nhật chuyển đổi các trạng thái về IDLE
         updateStateTransitions();
 
         // Reset vận tốc ngang sau mỗi frame (trừ khi đang trong hiệu ứng giật lùi của HIT)
-        if (currentState != State.HIT) {
+        if (currentState != State.HIT && currentState != State.FALLING) {
             velocity.x = 0;
         }
     }
@@ -120,9 +139,14 @@ public abstract class Character {
      * Quản lý việc tự động quay về trạng thái IDLE theo đúng quy tắc:
      */
     protected void updateStateTransitions() {
-        if (!isGrounded || currentState == State.DEAD) return;
-
+        if (currentState == State.DEAD){
+            kill(); 
+            return;
+        }
         switch (currentState) {
+            case IDLE:
+                curFrame = idleAnim.getKeyFrame(stateTime, true);
+                break;
             case WALK:
                 // Không thao tác di chuyển và đang đứng trên đất -> về IDLE
                 curFrame = walkAnim.getKeyFrame(stateTime, true);
@@ -151,12 +175,10 @@ public abstract class Character {
             case FALLING:
                 // Nếu đã chạm đất (isGrounded == true) -> thoát FALLING về IDLE
                 curFrame = fallAnim.getKeyFrame(stateTime, true);
-                setCurrentState(State.IDLE);
+                if (isGrounded) setCurrentState(State.IDLE);
                 break;
 
-            default:
-                curFrame = idleAnim.getKeyFrame(stateTime, true);
-                break;
+            default:              
         }
     }
     
@@ -200,7 +222,7 @@ public abstract class Character {
             || currentState == State.DEAD;
     }
 
-    public void move(float speed) {
+    public void move(float speed, float dt, Terrain terrain) {
         // RULE: Khóa di chuyển khi đang FALLING, SHOOTING, HIT, DEAD hoặc không chạm đất
         if (isInputLocked()) return;
 
@@ -211,16 +233,49 @@ public abstract class Character {
             return;
         }
 
-        // Xét hướng mặt ngay khi nhận lệnh di chuyển
+        int pivot = 0;
         if (speed < 0) {
             isFacingRight = false;
+            pivot = -1;
         } else if (speed > 0) {
             isFacingRight = true;
+            pivot = 1;
         }
 
         // RULE [WALK]: Chỉ chuyển sang WALK khi isGrounded == true và có input di chuyển (còn Stamina)
         if (currentStamina > 0) {
-            this.velocity.x = speed;
+            float nextX = position.x + pivot;
+            boolean canMove = false;
+            int targetvY = 0;
+
+        // Kiểm tra xem phía trước có bị vách núi chặn không
+            if (terrain.isSolid(nextX, position.y)) {
+            // Thử leo lên tối đa MAX_CLIMB pixel
+                for (int climb = 1; climb <= MAX_CLIMB; climb++) {
+                    if (!terrain.isSolid(nextX, position.y + climb)) {
+                    targetvY += climb;
+                    canMove = true;
+                    break;
+                    }
+                }
+            } else {
+            // Đường bằng hoặc dốc xuống: dò xuống dưới để nhân vật bám sát mặt đất
+                canMove = true;
+                for (int drop = 0; drop < MAX_CLIMB; drop++) {
+                    if (terrain.isSolid(nextX, position.y - drop)) {
+                        targetvY -= drop;
+                        break;
+                    }
+                }
+            }
+
+            if (canMove) {
+                velocity.x = speed;
+                velocity.y = targetvY*0.36f/dt;
+            } else {
+                velocity.y = 0f;
+                //if 
+            }
             setCurrentState(State.WALK);
         } else {
             this.velocity.x = 0;
@@ -232,7 +287,6 @@ public abstract class Character {
         // RULE: Không thể bắn khi đang rơi, đang bắn, bị thương hoặc đã chết
         if (isInputLocked()) return;
 
-        // Dừng mọi chuyển động ngang và chuyển sang trạng thái SHOOTING
         this.velocity.x = 0;
         setCurrentState(State.SHOOTING);
     }
@@ -285,8 +339,8 @@ public abstract class Character {
 
         if (!grounded) {
             // RULE [FALLING]: Bắt buộc chuyển sang FALLING ngay khi mất đất dưới chân
-            this.velocity.x = 0;
-            setCurrentState(State.FALLING);
+            //this.velocity.x = 0;
+            if (velocity.y < -13.6f)setCurrentState(State.FALLING);
         } else if (wasInAir) {
             // Vừa tiếp đất từ trạng thái rơi -> dừng rơi và về IDLE
             this.velocity.y = 0;
@@ -295,11 +349,32 @@ public abstract class Character {
         }
     }
 
+    public boolean confirmPosition(float dt){
+        Vector2 oldPos = position;
+
+        // Cập nhật vị trí và đồng bộ Hitbox
+        position.add(velocity.x * dt, velocity.y * dt);
+        bounds.setPosition(position.x, position.y);
+
+        return oldPos.equals(position);
+    }
+
     public void dispose(){
         if (allAnim != null) allAnim.dispose();
     }
 
     // Getters & Setters deo' can` giai thich
+    public void setPos(float x, float y){
+        position.x = x;
+        position.y = y;
+        bounds.setPosition(position.x, position.y);
+    }
+
+    public void setPos(Vector2 pos){
+        position = pos;
+        bounds.setPosition(position.x, position.y);
+    }
+
     public Vector2 getPosition() { return position; }
     public Vector2 getVelocity() { return velocity; }
     public Rectangle getBounds() { return bounds; }
@@ -323,6 +398,7 @@ public abstract class Character {
     public float getStateTime() { return stateTime; }
     public void kill(){
         currentState = State.DEAD;
+        currentHp = -36;
         curFrame = allAnim.findRegion("DEADv1");
     }
 }

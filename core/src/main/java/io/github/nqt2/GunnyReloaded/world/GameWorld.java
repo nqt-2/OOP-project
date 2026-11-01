@@ -33,6 +33,8 @@ public class GameWorld {
     private ProjectilePlayerHandler projectilePlayerHandler;
 
     private float gravity = -980f;
+    private float windNow;
+
     private float playerTimer;
     private float botTimer;
     private boolean ggwp = false;
@@ -46,7 +48,15 @@ public class GameWorld {
 
     public GameWorld(TextureAtlas atlas){
         terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
-        player = new Player(369, 200, 200, "Player_Texture/playerAtlas.atlas");
+
+        TextureAtlas tess;
+        try{
+            tess = new TextureAtlas("Player_Texture/playerAtlas.atlas");
+        } catch (Exception e){
+            Gdx.app.log("gameworld line 54", "ngu");
+            tess = null;
+        }
+        player = new Player(1269, 500, 69, 69, 369, tess);
         //Gdx.app.log("debug", "right before atlas load");
         bigAtlas = atlas;
         //Gdx.app.log("debug", "after atlas load");
@@ -62,23 +72,8 @@ public class GameWorld {
 
         playerTimer = PCountFrom;
         botTimer = BotCountFrom;
-    }
 
-    public void update(float dt) {
-        //ko debug o? day
-        
-        player.update(dt, gravity);
-
-        // 2: Lắng nghe phím bắn (ví dụ bấm SPACE để test bắn)
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            // tham so' thu' 4,5,6 co' the? de tuy` y'
-            projectilePlayerHandler.fire(player, 800f, 0f,1f, 36, 360, bulletTextureRegion);
-        }
-
-        // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Handler
-        projectilePlayerHandler.update(dt, terrain, characters);
-
-        //ko debug o? day
+        windNow = 3.6f;
     }
 
     public void update(float dt, Viewport viewport) {
@@ -90,6 +85,8 @@ public class GameWorld {
         viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
         viewport.getCamera().update();
 
+        //windNow = MathUtils.random(-6.9f, 6.9f);
+
         if (player.getCurrentState().toString() == "DEAD"){
             player.kill();
             ggwp = true;
@@ -97,11 +94,11 @@ public class GameWorld {
         }
 
         if (playerTimer > 0){
-            player.handleInput(dt, true);
+            player.handleInput(dt, true, terrain);
             playerTimer -= dt;
         }
         else if (botTimer > 0){
-            player.handleInput(dt, false);
+            //player.handleInput(dt, false);
             botTimer -= dt;
             //bot.update() lam` gi` do'
         } else{
@@ -109,27 +106,18 @@ public class GameWorld {
             botTimer = BotCountFrom;
             player.refillStamina();
         }
-
-        player.update(dt, gravity);
+        
+        
+        player.update(dt, gravity, terrain);
 
         if (player.getLastShotPower() != 0){
-            player.shoot(0, 69, 360, bulletTextureRegion, projectilePlayerHandler.getActiveProjectiles());
+            player.shoot(windNow, 69, 360, bulletTextureRegion, projectilePlayerHandler.getActiveProjectiles());
             playerTimer = -1;
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Manager
-        projectilePlayerHandler.update(dt, terrain, characters);
-<<<<<<< HEAD
-=======
-        collisionManager.updateCharacterPhysics(characters, terrain, dt);
-
-        //camera đi theo player
-        viewport.getCamera().position.set(player.getPosition(), 0);
-        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
-        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
-        viewport.getCamera().update();
-
->>>>>>> refs/remotes/origin/player-terrain
+        projectilePlayerHandler.update(dt, terrain, characters, gravity);
+        
     }
 
     public void render(SpriteBatch batch) {
@@ -144,18 +132,7 @@ public class GameWorld {
         //debug o? day
 
         terrain.render(batch);
-<<<<<<< HEAD
         player.render(batch, AngleIndicator);
-        
-=======
-        TextureRegion region = bigAtlas.findRegion(player.getCurrentState().toString());
-        if (region == null) {
-            region = bigAtlas.findRegion("IDLE"); // Fallback tạm thời để không bị mất hình
-        }
-        if (region != null) {
-            player.render(batch, region, AngleIndicator);
-        }
->>>>>>> refs/remotes/origin/player-terrain
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
     }
 

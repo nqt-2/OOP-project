@@ -11,13 +11,12 @@ public class Projectile {
     private Vector2 velocity;
 
     // Các thông số Môi trường & Vật lý KHÔNG ĐỔI trong suốt vòng đời viên đạn
-    private float gravity = -980f; // Trọng lực pixel/s^2
     private final float windForce;
     private float windEffectiveness = 1f; // Hệ số ăn gió của loại đạn này
 
     // Thông số mac. dinh.
-    private int explosionRadius = 35; // Bán kính đục hố
-    private int damage = 200;
+    private int explosionRadius; // Bán kính đục hố
+    private int damage;
     protected float spinRot = 0;
 
     // Trạng thái & Hiển thị
@@ -49,41 +48,16 @@ public class Projectile {
 
     }
 
-    // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?
+    // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce, int explosrad, int dmg, TextureRegion textureRegion) {
-        this.position = new Vector2(startX, startY);
-        this.windForce = windForce;
-
-        // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
-        float rad = (float) Math.toRadians(angleDeg);
-        float vx = (float) (power*Math.cos(rad));
-        float vy = (float) (power*Math.sin(rad));
-
-        this.velocity = new Vector2(vx, vy);
-
-        explosionRadius = explosrad;
-        damage = dmg;
-
-        this.textureRegion = textureRegion;
-
+        this(startX, startY, angleDeg, power, windForce,0 ,explosrad, dmg, textureRegion);
     }
 
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce,  TextureRegion textureRegion) {
-        this.position = new Vector2(startX, startY);
-        this.windForce = windForce;
-
-        // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
-        float rad = (float) Math.toRadians(angleDeg);
-        float vx = (float) (power*Math.cos(rad));
-        float vy = (float) (power*Math.sin(rad));
-
-        this.velocity = new Vector2(vx, vy);
-
-        this.textureRegion = textureRegion;
-
+        this(startX, startY, angleDeg, power, windForce, 36, 69, textureRegion);
     }
     
-    public void update(float dt) {
+    public void update(float dt, float gravity) {
         if(isDestroyed) return;
 
         lifeTime -= dt; 

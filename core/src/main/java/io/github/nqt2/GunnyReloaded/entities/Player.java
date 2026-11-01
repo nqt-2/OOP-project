@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
+import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 public class Player extends Character {
     
@@ -47,12 +48,12 @@ public class Player extends Character {
     }
 
     @Override
-    public void update(float dt, float gravity) {
+    public void update(float dt, float gravity, Terrain t) {
         
-        super.update(dt, gravity);
+        super.update(dt, gravity, t);
     }
 
-    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn) {
+    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn, Terrain terrain) {
         // RULE: Nếu đang FALLING, SHOOTING, HIT hoặc DEAD thì khóa toàn bộ phím điều khiển
         if (isInputLocked()) {
             isCharging = false;
@@ -64,15 +65,10 @@ public class Player extends Character {
         if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && inTurn) {
             isCharging = true;
             // Đang gồng lực thì đứng im (chuyển về IDLE nếu trước đó đang WALK)
-            move(0); 
+            move(0, dt, terrain); 
             
             // Tăng lực bắn mượt theo dt (tối đa 100)
             shootPower = MathUtils.clamp(shootPower + (CHARGE_SPEED * dt) * 9.69f, 0f, 969f);
-            
-            // Nếu gồng chạm mốc 100% thì tự động nhả đạn (chuẩn cơ chế Gunny)
-            /*if (shootPower >= 100f) {
-                releaseShot();
-            }*/
             return; // Đang giữ SPACE thì khóa di chuyển Trái/Phải và khóa chỉnh góc
         } 
         // Khi người chơi vừa nhả phím SPACE ra
@@ -89,13 +85,11 @@ public class Player extends Character {
         if (Gdx.input.isKeyPressed(right) && inTurn) {
             speed += moveSpeed;
         }
-        
         // Chỉ gọi move(speed) khi có bấm phím (nếu bấm đồng thời cả Trái & Phải thì speed = 0 -> đứng im)
         if (speed != 0f) {
-            move(speed);
+            move(speed, dt, terrain);
         }
 
-        // 3. Xử lý chỉnh góc bắn Lên / Xuống (nhân với dt để mượt ở mọi FPS)
         if (Gdx.input.isKeyPressed(up)) {
             changeAngle(angleSpeed * dt);
         }
@@ -104,8 +98,8 @@ public class Player extends Character {
         }
     }
 
-    public void handleInput(float dt, boolean inTurn){
-        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn);
+    public void handleInput(float dt, boolean inTurn, Terrain terrain){
+        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn, terrain);
     }
 
     // Thực hiện nhả đạn và chuyển sang trạng thái SHOOTING

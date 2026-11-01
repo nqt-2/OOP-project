@@ -48,14 +48,14 @@ public class ProjectilePlayerHandler {
      * 2. Check va chạm lập tức (Check Collision)
      * 3. Xóa đạn dead/nổ ra khỏi danh sách (Clean up)
      */
-    public void update(float dt, Terrain terrain, List<Character> characters) {
+    public void update(float dt, Terrain terrain, List<Character> characters, float grav) {
         Iterator<Projectile> iterator = activeProjectiles.iterator();
 
         while (iterator.hasNext()) {
             Projectile projectile = iterator.next();
 
             // 1. Đạn tự tính gia tốc, vận tốc, vị trí mới & thời gian sống
-            projectile.update(dt);
+            projectile.update(dt, grav);
 
             // 2. Kiểm tra va chạm ngay tại vị trí vừa nhích đến
             if (collisionManager != null) {
@@ -75,7 +75,7 @@ public class ProjectilePlayerHandler {
 
     public void render(SpriteBatch batch, float spin) {
         for (Projectile projectile : activeProjectiles) {
-            projectile.render(batch, spin, 10, 20);
+            projectile.render(batch, spin, 20, 20);
         }
     }
 

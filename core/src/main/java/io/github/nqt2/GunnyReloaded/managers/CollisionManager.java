@@ -56,31 +56,41 @@ public class CollisionManager {
     public static final float MAX_STEP_UP = 12f;    // Có thể leo qua bậc cao tối đa 12 pixel
     public static final float MAX_STEP_DOWN = 16f;  // Có thể bước xuống bậc sâu tối đa 16 pixel
 
-    public void updateCharacterPhysics(List<Character> characters, Terrain terrain, float dt) {
+    public void updateCharacterPhysics(List<Character> characters, Terrain terrain, float dt, float gravity) {
         for (Character character : characters) {
             if (character.getCurrentState() == Character.State.DEAD) continue;
 
             if (character.isGrounded()) {
             // --- TRƯỜNG HỢP 1: ĐANG ĐỨNG TRÊN ĐẤT ---
                 if (character.getCurrentState() == Character.State.WALK) {
-                    moveWithStepping(character, terrain, character.getVelocity().x, dt);
+                    moveWithStepping(character, gravity, terrain, dt);
                 } else {
                     // IDLE hoặc các trạng thái tĩnh khác trên mặt đất: luôn check xem còn đất không
                     snapToGround(character, terrain);
                 }
                 
                 // Cập nhật góc nghiêng theo địa hình khi đứng trên đất
-                updateRotationWithTwoRays(character, terrain, dt);
+                //updateRotationWithTwoRays(character, terrain, dt);
 
             } else {
                 // --- TRƯỜNG HỢP 2: ĐANG RƠI / TRÊN KHÔNG (FALLING) ---
                 checkLanding(character, terrain);
-            
                 // Khi đang bay/rơi thì góc nghiêng về 0
-                character.setRotationAngle(0f);
+                //character.setRotationAngle(0f);
             }
         }
     }
+
+    public static void moveWithStepping(Character character, float gravity, Terrain terrain, float dt){
+        Vector2 pos = character.getPosition();
+        Vector2 vt = character.getVelocity();
+
+        if (terrain.isSolid(pos.x, pos.y)){
+            character.setGrounded(true);
+        } else character.setGrounded(false);
+
+        if (terrain.isSolid(pos.x + vt.x*dt, pos.y)) vt.x = 0f;
+    } 
     // --- PHẦN 1: DI CHUYỂN VÀ LEO GỜ (STEP UP / DOWN) ---
     private static void moveWithStepping(Character character, Terrain terrain, float targetVx, float dt) {
         Vector2 pos = character.getPosition();
@@ -117,10 +127,10 @@ public class CollisionManager {
 
         if (canStepUp) {
             pos.x = nextX;
-            pos.y = targetStepY;
+            character.getVelocity().y = targetStepY;
             character.setGrounded(true);
         } else {
-            character.getVelocity().x = 0; // Tường quá cao, dừng lại
+            character.setPos(character.getPosition()); // Tường quá cao, dừng lại
         }
     }
 
@@ -144,7 +154,7 @@ public class CollisionManager {
             character.setGrounded(false); // Hụt chân -> Rơi
         }
     }
-    private static void checkLanding(Character character, Terrain terrain) {
+    public static void checkLanding(Character character, Terrain terrain) {
         Vector2 pos = character.getPosition();
         Rectangle bounds = character.getBounds();
         float footX = pos.x + bounds.width / 2f;

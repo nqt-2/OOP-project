@@ -46,7 +46,8 @@ public class GameScreen extends ScreenAdapter {
 
     private UiComponent chargeBar;
     private UiComponent endGame;
-    
+    private UiComponent staminaBar;
+    private UiComponent healthBar;
     
     public GameScreen(Main tgame){
 //debug o? day (dang dung` cons nay`)
@@ -80,7 +81,6 @@ public class GameScreen extends ScreenAdapter {
                 game.toMenu(gameWorld.endGame());//chi? reset khi gameover
             }
         });
-        table.add(backButton).top().left().width(50).height(50);
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Game_Texture/SourceSansPro-Regular.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
@@ -89,7 +89,6 @@ public class GameScreen extends ScreenAdapter {
         font = generator.generateFont(parameter);
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
-        table.add(timeLabel).expand().align(3).width(69).height(30);
 
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
@@ -102,7 +101,12 @@ public class GameScreen extends ScreenAdapter {
         chargeBar.setVisible(true);
         uiStage.addActor(chargeBar);
 
-        table.add(returnButton).expand().top().right().width(50).height(50);
+
+
+        table.add(timeLabel).expand().align(3).width(69).height(30);
+        table.add(backButton).top().width(50).height(50);
+        table.add(returnButton).top().right().width(50).height(50);
+        table.setDebug(true);
     }
 
     public GameScreen(Main tgame, float wid, float hei){
