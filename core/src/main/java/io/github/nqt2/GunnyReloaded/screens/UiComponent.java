@@ -12,16 +12,21 @@ public class UiComponent extends Actor{
     private float height;
     private TextureRegion uiTexture;
 
-    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture) {
+    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture, boolean visi){
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.uiTexture = uiTexture;
+        setVisible(visi);
+    }
+
+    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture){
+        this(x, y, width, height, uiTexture, true);
     }
 
     public UiComponent(float x, float y, TextureRegion uiTexture) {
-        this(x, y, 0, 0, uiTexture);        
+        this(x, y, uiTexture.getRegionWidth(), uiTexture.getRegionHeight(), uiTexture);        
     }
 
     public UiComponent(TextureRegion uiTexture){
@@ -32,9 +37,15 @@ public class UiComponent extends Actor{
         width = w;
         height = h;
     }
-
     public void setWidth(float w){
-        width = w;
+        if(w >= 0f)width = w;
+    }
+    public void setHeight(float h){
+        if(h >= 0f)height = h;
+    }
+
+    public void setY(int py){
+        if(py >= 0f)y = py;
     }
 
     @Override 
@@ -44,9 +55,13 @@ public class UiComponent extends Actor{
     }
 
     public void alignCenter(int screenWidth, int screenHeight, int fromLeft, int fromBot){
-        x = fromLeft;
-        y = fromBot;
+        align(fromLeft, fromBot);
         width = screenWidth - 2*fromLeft;
         height = screenHeight - 2*fromBot;
+    }
+
+    public void align(int fromLeft, int fromBot){
+        x = fromLeft;
+        y = fromBot;
     }
 }

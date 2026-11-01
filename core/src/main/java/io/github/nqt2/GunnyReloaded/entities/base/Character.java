@@ -55,7 +55,7 @@ public abstract class Character {
     protected TextureAtlas allAnim;
     protected TextureRegion curFrame;
 
-    public Character(float startX, float startY, float width, float height, int maxHp, TextureAtlas atlas) {
+    public Character(float startX, float startY, float width, float height, int maxHp, float maxStamina, TextureAtlas atlas) {
         if (atlas == null) throw new NullPointerException("[Character line 59] ngu, atlas null");
 
         this.position = new Vector2(startX, startY);
@@ -71,12 +71,14 @@ public abstract class Character {
 
         this.maxHp = maxHp;
         this.currentHp = maxHp;
+        this.maxStamina = maxStamina;
+        currentStamina = maxStamina;
         this.currentState = State.IDLE;
         curFrame = idleAnim.getKeyFrame(stateTime, true);
     }
 
     public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
-        this(startX, startY, width, height, maxHp, new TextureAtlas(atlasPath));
+        this(startX, startY, width, height, maxHp, 100, new TextureAtlas(atlasPath));
     }
 
     public void update(float dt, float gravity, Terrain terrain) {

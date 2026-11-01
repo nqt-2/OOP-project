@@ -40,7 +40,7 @@ public class Player extends Character {
 
     // Constructor cho phép tùy chỉnh lượng máu 
     public Player(float x, float y, float width, float height, int maxHP, TextureAtlas atlas) {
-        super(x, y, width, height, maxHP, atlas);        
+        super(x, y, width, height, maxHP, 100, atlas);        
     }
 
     public Player(float x, float y, float width, float height, int maxHP, String atlasPath) {

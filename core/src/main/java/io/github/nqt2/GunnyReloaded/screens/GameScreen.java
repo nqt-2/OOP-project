@@ -98,14 +98,18 @@ public class GameScreen extends ScreenAdapter {
         endGame.setVisible(false);
 
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
-        chargeBar.setVisible(true);
         uiStage.addActor(chargeBar);
 
+        healthBar = new UiComponent(36, screenH - 36, 0, 14, bigAtlas.findRegion("testRec"));
+        uiStage.addActor(healthBar);
 
+        staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("testRec"));
+        uiStage.addActor(staminaBar);
 
-        table.add(timeLabel).expand().align(3).width(69).height(30);
+        table.add(timeLabel).expand().top().width(250).height(36);
         table.add(backButton).top().width(50).height(50);
         table.add(returnButton).top().right().width(50).height(50);
+        table.getCell(timeLabel).right();
         table.setDebug(true);
     }
 
@@ -145,6 +149,8 @@ public class GameScreen extends ScreenAdapter {
         viewport.update(width, height, true);
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
+        healthBar.setY(screenH - 36);
+        staminaBar.setY(screenH - 69);
     }
 
     @Override 
@@ -176,6 +182,8 @@ public class GameScreen extends ScreenAdapter {
             }
 
         chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenW*0.69f);
+        healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
+        staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
         } else {
             timeLabel.setText("END!");
         }

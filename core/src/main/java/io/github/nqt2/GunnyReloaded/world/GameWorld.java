@@ -56,7 +56,7 @@ public class GameWorld {
             Gdx.app.log("gameworld line 54", "ngu");
             tess = null;
         }
-        player = new Player(1269, 500, 69, 69, 369, tess);
+        player = new Player(1269, 500, 69, 69, 1000, tess);
         //Gdx.app.log("debug", "right before atlas load");
         bigAtlas = atlas;
         //Gdx.app.log("debug", "after atlas load");
