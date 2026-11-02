@@ -46,16 +46,6 @@ public class Main extends Game {
         return creatednew;
     }
 
-    public boolean toGameScreen(float w, float h){
-        boolean creatednew = false;
-        if (gameScreen == null){
-            gameScreen = new GameScreen(this, w, h);
-            creatednew = true;
-        }
-        setScreen(gameScreen);
-        return creatednew;
-    }
-
     public void toMenu(boolean newGameScreen){
         setScreen(menuScreen);
         if (newGameScreen){

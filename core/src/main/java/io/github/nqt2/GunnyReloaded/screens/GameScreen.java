@@ -40,6 +40,7 @@ public class GameScreen extends ScreenAdapter {
     private Button backButton;
 
     private Label timeLabel;
+    private Label playerLeft;
     private BitmapFont font;
     
     private TextureAtlas bigAtlas;
@@ -55,7 +56,7 @@ public class GameScreen extends ScreenAdapter {
         game = tgame;
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld(bigAtlas);
+        gameWorld = new GameWorld(bigAtlas, 2);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
@@ -89,6 +90,7 @@ public class GameScreen extends ScreenAdapter {
         font = generator.generateFont(parameter);
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
+        playerLeft = new Label("Player left: ", new LabelStyle(font, Color.BLACK));
 
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
@@ -106,39 +108,13 @@ public class GameScreen extends ScreenAdapter {
         staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("testRec"));
         uiStage.addActor(staminaBar);
 
-        table.add(timeLabel).expand().top().width(250).height(36);
+        table.add(timeLabel).top().right().width(250).height(36);
         table.add(backButton).top().width(50).height(50);
         table.add(returnButton).top().right().width(50).height(50);
-        table.getCell(timeLabel).right();
+        //table.getCell(timeLabel).right();
+        table.row();
+        table.add(playerLeft).expand().top().right().width(250).height(36);
         table.setDebug(true);
-    }
-
-    public GameScreen(Main tgame, float wid, float hei){
-        //ko debug o? day
-
-        game = tgame;
-        
-        gameWorld = new GameWorld("Player_Texture\\PlayerStates.atlas");
-
-        uiStage = new Stage(new FillViewport(wid, hei)); 
-
-        Table table = new Table();
-        table.setFillParent(true);
-        uiStage.addActor(table);
-
-        returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
-        returnButton = new Button(returnButtonSkin);
-        
-        // AI không comment ở đây
-        table.add(returnButton).expand().top().right().width(50).height(50);
-
-        returnButton.addListener(new ChangeListener() {
-            @Override 
-            public void changed(ChangeEvent event, Actor actor){
-                game.toMenu(false);
-            }
-        });
-        //ko debug o? day
     }
 
     @Override 
@@ -168,7 +144,6 @@ public class GameScreen extends ScreenAdapter {
 
         //gameWorld.render(game.getbatch());
         gameWorld.render(game.getbatch(), screenW, screenH);
-        //game.getbatch().draw()
 
         game.getbatch().end();
 
@@ -176,7 +151,7 @@ public class GameScreen extends ScreenAdapter {
 
         if (!gameWorld.endGame()){
             if (gameWorld.getTimerPlayer() >= 0){
-                timeLabel.setText("Player's Turn: " + (int)gameWorld.getTimerPlayer() + "s");
+                timeLabel.setText("Player " + gameWorld.getCurrentPlayerIndex() + "'s Turn: " + (int)gameWorld.getTimerPlayer() + "s");
             } else{
                 timeLabel.setText("Bot's Turn: " + (int)gameWorld.getBotTimer() + "s");
             }
@@ -187,6 +162,7 @@ public class GameScreen extends ScreenAdapter {
         } else {
             timeLabel.setText("END!");
         }
+        playerLeft.setText("Player Left: " + gameWorld.playerLeft());
         uiStage.draw();
     }
 

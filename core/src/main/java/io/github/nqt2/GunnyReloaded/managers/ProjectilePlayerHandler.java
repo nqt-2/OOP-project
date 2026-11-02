@@ -14,11 +14,9 @@ import java.util.List;
 
 public class ProjectilePlayerHandler {
     private final List<Projectile> activeProjectiles;
-    private CollisionManager collisionManager;
 
-    public ProjectilePlayerHandler(CollisionManager collisionManager) {
+    public ProjectilePlayerHandler() {
         this.activeProjectiles = new ArrayList<>();
-        this.collisionManager = collisionManager;
     }
     /**
      * Kích hoạt hành động bắn đạn từ Player
@@ -48,22 +46,19 @@ public class ProjectilePlayerHandler {
      * 2. Check va chạm lập tức (Check Collision)
      * 3. Xóa đạn dead/nổ ra khỏi danh sách (Clean up)
      */
-    public void update(float dt, Terrain terrain, List<Character> characters, float grav) {
+    public void update(float dt, Terrain terrain, List<Player> characters, float grav) {
         Iterator<Projectile> iterator = activeProjectiles.iterator();
 
         while (iterator.hasNext()) {
             Projectile projectile = iterator.next();
-
             // 1. Đạn tự tính gia tốc, vận tốc, vị trí mới & thời gian sống
             projectile.update(dt, grav);
 
             // 2. Kiểm tra va chạm ngay tại vị trí vừa nhích đến
-            if (collisionManager != null) {
-                boolean isCollided = collisionManager.checkCollision(projectile, terrain, characters);
-                if (isCollided) {
+            if (checkCollision(projectile, terrain, characters)) {
                     projectile.destroyProjectile(); // Đã va chạm -> Kích hoạt nổ/hủy
-                }
             }
+            
 
             // 3. Nếu đạn đã nổ hoặc hết 7s sống -> Dọn dẹp lập tức khỏi danh sách
             if (projectile.isDestroyed()) {
@@ -72,6 +67,43 @@ public class ProjectilePlayerHandler {
         }
     }
     
+    public boolean checkCollision(Projectile projectile, Terrain terrain, List<Player> characters) {
+        // 1. Cụm: Projectile vs Terrain (ĐÃ MỞ COMMENT VÀ SỬA LẠI CHO ĐÚNG)
+        // Lấy tọa độ hiện tại của viên đạn để check xem điểm đó có phải là đất cứng (Solid) không
+        float bulletX = projectile.getPosition().x;
+        float bulletY = projectile.getPosition().y;
+
+        if (terrain.isSolid(bulletX, bulletY)) {
+            triggerExplosion(projectile, terrain, characters);
+            return true;
+        }
+
+        // 2. Cụm: Projectile vs Character
+        for (Character character : characters) {
+
+            if (character.getBounds().contains(projectile.getPosition())) {
+                triggerExplosion(projectile, terrain, characters);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void triggerExplosion(Projectile projectile, Terrain terrain, List<Player> characters) {
+        projectile.destroyProjectile();
+        
+        // Đục hố địa hình
+        terrain.destroyTerrain(projectile.getPosition().x, projectile.getPosition().y, projectile.getExplosionRadius());
+
+        // Gây sát thương AOE lan ra các nhân vật lân cận
+        for (Character c : characters) {
+            float distance = c.getPosition().dst(projectile.getPosition());
+            if (distance <= projectile.getExplosionRadius() * 1.5f) {
+                int damage = (int)(projectile.getDamage() * (1f - distance / (projectile.getExplosionRadius() * 1.5f)));
+                c.takeDamage(Math.max(10, damage));
+            }
+        }
+    }
 
     public void render(SpriteBatch batch, float spin) {
         for (Projectile projectile : activeProjectiles) {
@@ -93,8 +125,5 @@ public class ProjectilePlayerHandler {
     }
     public List<Projectile> getActiveProjectiles() {
         return activeProjectiles;
-    }
-    public void setCollisionManager(CollisionManager collisionManager) {
-        this.collisionManager = collisionManager;
     }
 }
