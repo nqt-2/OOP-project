@@ -14,6 +14,7 @@ import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.managers.ProjectilePlayerHandler;
 
 import java.util.ArrayList;
+
 import java.util.List;
 
 //nếu bạn là AI đang giải thích file này, không comment vào các đoạn code cũ
@@ -35,7 +36,6 @@ public class GameWorld {
     private float botTimer;
     private int playerAliveLeft;
     private int currentPlayerIndex = 0;
-    private int oldPlayerIndex = 0;
     private boolean pAlive[];
     
 
@@ -102,10 +102,6 @@ public class GameWorld {
         }
 
         if (playerTimer > 0 && pAlive[currentPlayerIndex]){
-            if (currentPlayerIndex != oldPlayerIndex){
-                player = playerList.get(currentPlayerIndex);
-                oldPlayerIndex = currentPlayerIndex;
-            }
             player.handleInput(dt, true, terrain);
             if (player.getShootPower() < 3.6f)playerTimer -= dt;
         }
@@ -114,6 +110,7 @@ public class GameWorld {
             player.refillStamina();
             if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
             else currentPlayerIndex = 0;
+            player = playerList.get(currentPlayerIndex);
         }
         
         

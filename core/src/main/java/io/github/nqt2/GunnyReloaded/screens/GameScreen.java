@@ -56,7 +56,7 @@ public class GameScreen extends ScreenAdapter {
         game = tgame;
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld(bigAtlas, 2);
+        gameWorld = new GameWorld(bigAtlas, 4);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
