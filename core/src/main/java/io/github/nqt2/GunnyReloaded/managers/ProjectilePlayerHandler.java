@@ -73,6 +73,10 @@ public class ProjectilePlayerHandler {
         float bulletX = projectile.getPosition().x;
         float bulletY = projectile.getPosition().y;
 
+        if (bulletX < 0 || bulletX >= terrain.getMapWidth() || bulletY < 0) {
+            return true;
+        }
+
         if (terrain.isSolid(bulletX, bulletY)) {
             triggerExplosion(projectile, terrain, characters);
             return true;

@@ -105,7 +105,7 @@ public class GameWorld {
             player.handleInput(dt, true, terrain);
             if (player.getShootPower() < 3.6f)playerTimer -= dt;
         }
-        else {
+        else if (projectilePlayerHandler.isAllProjectilesDestroyed()) {
             playerTimer = PCountFrom;
             player.refillStamina();
             if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
