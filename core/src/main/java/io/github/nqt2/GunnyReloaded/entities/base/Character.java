@@ -98,8 +98,8 @@ public abstract class Character {
 
         // RULE [FALLING]: Bắt buộc chuyển sang FALLING khi isGrounded == false (bị đục đất bên dưới)
         if (!isGrounded) {
-            if (velocity.y < -13.6f) setCurrentState(State.FALLING);
-            //velocity.x -= dt; //giam? dan` vt ngang khi đang rơi tự do
+            setCurrentState(State.FALLING);
+            velocity.x -= 3.6*dt; //giam? dan` vt ngang khi đang rơi tự do
             velocity.y += gravity * dt;
 
             // Kiểm tra chạm đất
@@ -108,12 +108,12 @@ public abstract class Character {
                 while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
                     position.y += 1f;
                 }
-                if (velocity.y < 0f)velocity.y = 0f;
+                if (velocity.y < 3.6f)velocity.y = 0f;
                 //vx = 0f;
                 isGrounded = true;
             }
         } else {
-            if (!terrain.isSolid(position.x, position.y - 1f)) {
+            if (!terrain.isSolid(position.x + velocity.x*dt, position.y - 1f)) {
                 isGrounded = false;
             }
         }
@@ -217,8 +217,8 @@ public abstract class Character {
      * Phục vụ quy tắc của FALLING, SHOOTING, HIT, DEAD.
      */
     public boolean isInputLocked() {
-        return !isGrounded 
-            || currentState == State.FALLING 
+        return 
+            currentState == State.FALLING 
             || currentState == State.SHOOTING 
             || currentState == State.HIT 
             || currentState == State.DEAD;
@@ -227,13 +227,6 @@ public abstract class Character {
     public void move(float speed, float dt, Terrain terrain) {
         // RULE: Khóa di chuyển khi đang FALLING, SHOOTING, HIT, DEAD hoặc không chạm đất
         if (isInputLocked()) return;
-
-        // Nếu không có input tốc độ -> đưa về IDLE
-        if (speed == 0) {
-            this.velocity.x = 0;
-            setCurrentState(State.IDLE);
-            return;
-        }
 
         int pivot = 0;
         if (speed < 0) {
@@ -264,7 +257,7 @@ public abstract class Character {
             // Đường bằng hoặc dốc xuống: dò xuống dưới để nhân vật bám sát mặt đất
                 canMove = true;
                 for (int drop = 0; drop < MAX_CLIMB; drop++) {
-                    if (terrain.isSolid(nextX, position.y - drop)) {
+                    if (!terrain.isSolid(nextX, position.y - drop)) {
                         targetvY -= drop;
                         break;
                     }
@@ -273,10 +266,9 @@ public abstract class Character {
 
             if (canMove) {
                 velocity.x = speed;
-                velocity.y = targetvY*0.36f/dt;
+                velocity.y = targetvY/dt;
             } else {
-                velocity.y = 0f;
-                //if 
+                velocity.y = 0f; 
             }
             setCurrentState(State.WALK);
         } else {
@@ -294,7 +286,7 @@ public abstract class Character {
     }
 
     public void changeAngle(float deltaAngle) {
-        this.shootAngle = Math.max(-90, Math.min(180, this.shootAngle + deltaAngle));
+        this.shootAngle = Math.max(-90, Math.min(90, this.shootAngle + deltaAngle));
     }
 
     public void takeDamage(int damage) {

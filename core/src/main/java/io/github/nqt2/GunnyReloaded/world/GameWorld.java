@@ -69,7 +69,7 @@ public class GameWorld {
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
         for (int i=0; i<playerNumber; i++){
-            playerList.add(new Player(69 + i*400, 500, 69, 69, 500, tess));
+            playerList.add(new Player(69 + i*400, 750, 69, 69, 500, tess));
             pAlive[i] = true;
         }
         playerAliveLeft = playerNumber;

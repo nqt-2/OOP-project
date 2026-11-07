@@ -147,7 +147,7 @@ public class GameScreen extends ScreenAdapter {
 
         game.getbatch().end();
 
-        if (!endGame.isVisible() && gameWorld.endGame()) endGame.setVisible(true);
+        //if (!endGame.isVisible() && gameWorld.endGame()) endGame.setVisible(true);
 
         if (!gameWorld.endGame()){
             if (gameWorld.getTimerPlayer() >= 0){
@@ -160,6 +160,7 @@ public class GameScreen extends ScreenAdapter {
         healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
         staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
         } else {
+            if (!endGame.isVisible()) endGame.setVisible(true);
             timeLabel.setText("END!");
         }
         playerLeft.setText("Player Left: " + gameWorld.playerLeft());
