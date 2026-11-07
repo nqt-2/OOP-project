@@ -161,6 +161,11 @@ public class Player extends Character {
 
     }
 
+    public void resetCharge() {
+        isCharging = false;
+        shootPower = 0f;
+    }
+
     // ==================== GETTERS CHO UI & GAMEWORLD ====================
     public float getShootPower() { return shootPower; }
     public float getLastShotPower() { return lastShotPower; }
