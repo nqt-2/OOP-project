@@ -150,11 +150,7 @@ public class GameScreen extends ScreenAdapter {
         //if (!endGame.isVisible() && gameWorld.endGame()) endGame.setVisible(true);
 
         if (!gameWorld.endGame()){
-            if (gameWorld.getTimerPlayer() >= 0){
-                timeLabel.setText("Player " + gameWorld.getCurrentPlayerIndex() + "'s Turn: " + (int)gameWorld.getTimerPlayer() + "s");
-            } else{
-                timeLabel.setText("Bot's Turn: " + (int)gameWorld.getBotTimer() + "s");
-            }
+            timeLabel.setText("Player " + gameWorld.getCurrentPlayerIndex() + "'s Turn: " + Math.max(0, (int)gameWorld.getTimerPlayer()) + "s");
 
         chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenW*0.69f);
         healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
