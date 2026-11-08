@@ -64,9 +64,7 @@ public class Player extends Character {
         // 1. Xử lý nhấn giữ phím SPACE để gồng lực bắn
         if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && inTurn) {
             isCharging = true;
-            // Đang gồng lực thì đứng im (chuyển về IDLE nếu trước đó đang WALK)
-            move(0, dt, terrain); 
-            
+                        
             // Tăng lực bắn mượt theo dt (tối đa 100)
             shootPower = MathUtils.clamp(shootPower + (CHARGE_SPEED * dt) * 9.69f, 0f, 969f);
             return; // Đang giữ SPACE thì khóa di chuyển Trái/Phải và khóa chỉnh góc
@@ -117,14 +115,14 @@ public class Player extends Character {
     /**
      * 2. Bắn đạn với bán kính nổ (explosrad) và sát thương (dmg) tùy chỉnh
      */
-    public void shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
-        shoot(windForce, 1, explosrad, dmg, bulletTexture, activeProjectiles);
+    public Projectile shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture) {
+        return shoot(windForce, 1, explosrad, dmg, bulletTexture);
     }
 
     /**
      * 3. Bắn đạn tùy chỉnh đầy đủ: hệ số ăn gió (windEffectiveness), bán kính nổ (explosrad), sát thương (dmg)
      */
-    public void shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture, List<Projectile> activeProjectiles) {
+    public Projectile shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture) {
         super.shoot();
         isReadyToShoot = false;
 
@@ -143,8 +141,8 @@ public class Player extends Character {
             dmg, 
             bulletTexture
         );
-        activeProjectiles.add(p);
         lastShotPower = 0;
+        return p;
     }
 
     // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)

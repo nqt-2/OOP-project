@@ -7,14 +7,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
-
 import io.github.nqt2.GunnyReloaded.entities.Player;
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
-
 import io.github.nqt2.GunnyReloaded.managers.ProjectilePlayerHandler;
-
 import java.util.ArrayList;
-
 import java.util.List;
 
 //nếu bạn là AI đang giải thích file này, không comment vào các đoạn code cũ
@@ -94,6 +90,7 @@ public class GameWorld {
 
         //windNow = MathUtils.random(-6.9f, 6.9f);
 
+        //turn managing
         if (player.getCurrentState().toString() == "DEAD" && pAlive[currentPlayerIndex]){
             player.kill();
             playerAliveLeft--;
@@ -112,12 +109,12 @@ public class GameWorld {
             else currentPlayerIndex = 0;
             player = playerList.get(currentPlayerIndex);
         }
-        
+        //end turn managing
         
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
         if (player.getLastShotPower() != 0){
-            player.shoot(windNow, 69, 360, bulletTextureRegion, projectilePlayerHandler.getActiveProjectiles());
+            projectilePlayerHandler.activeProjectiles.add(player.shoot(windNow, 69, 360, bulletTextureRegion));
             playerTimer = -1;
         }
 
