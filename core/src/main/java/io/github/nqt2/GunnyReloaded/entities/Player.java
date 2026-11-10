@@ -1,11 +1,16 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
+import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 public class Player extends Character {
     
@@ -21,26 +26,34 @@ public class Player extends Character {
     private float shootPower = 0f;          // Lực bắn từ 0 -> 100
     private float lastShotPower = 0f;       // Lưu lại lực bắn của phát vừa nhả phím
     private boolean isCharging = false;
+    private boolean isReadyToShoot = false; // Cờ báo cho GameWorld biết vừa nhả phím SPACE
     private static final float CHARGE_SPEED = 50f; // Tốc độ chạy thanh lực (50% / giây)
 
     // Constructor mặc định cố định 64x64 và 1000 HP
-    public Player(float x, float y) {
-        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, DEFAULT_MAX_HP);
+    public Player(float x, float y, String atlasPath) {
+        this(x, y, DEFAULT_MAX_HP, atlasPath);
     }
 
-    // Constructor cho phép tùy chỉnh lượng máu (nhưng vẫn khóa cứng kích thước 64x64)
-    public Player(float x, float y, int maxHp) {
-        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, maxHp);
+    public Player(float x, float y, int maxHP, String atlasPath){
+        this(x, y, PLAYER_WIDTH, PLAYER_HEIGHT, maxHP, atlasPath);
+    }
+
+    // Constructor cho phép tùy chỉnh lượng máu 
+    public Player(float x, float y, float width, float height, int maxHP, TextureAtlas atlas) {
+        super(x, y, width, height, maxHP, 100, atlas);        
+    }
+
+    public Player(float x, float y, float width, float height, int maxHP, String atlasPath) {
+        super(x, y, width, height, maxHP, atlasPath);        
     }
 
     @Override
-    public void update(float dt, float gravity) {
-        // Xử lý phím bấm trước khi Character cập nhật vị trí và reset velocity.x = 0
-        handleInput(dt);
-        super.update(dt, gravity);
+    public void update(float dt, float gravity, Terrain t) {
+        
+        super.update(dt, gravity, t);
     }
 
-    public void handleInput(float dt) {
+    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn, Terrain terrain) {
         // RULE: Nếu đang FALLING, SHOOTING, HIT hoặc DEAD thì khóa toàn bộ phím điều khiển
         if (isInputLocked()) {
             isCharging = false;
@@ -49,18 +62,11 @@ public class Player extends Character {
         }
 
         // 1. Xử lý nhấn giữ phím SPACE để gồng lực bắn
-        if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && inTurn) {
             isCharging = true;
-            // Đang gồng lực thì đứng im (chuyển về IDLE nếu trước đó đang WALK)
-            move(0); 
-            
+                        
             // Tăng lực bắn mượt theo dt (tối đa 100)
-            shootPower = MathUtils.clamp(shootPower + CHARGE_SPEED * dt, 0f, 100f);
-            
-            // Nếu gồng chạm mốc 100% thì tự động nhả đạn (chuẩn cơ chế Gunny)
-            if (shootPower >= 100f) {
-                releaseShot();
-            }
+            shootPower = MathUtils.clamp(shootPower + (CHARGE_SPEED * dt) * 9.69f, 0f, 969f);
             return; // Đang giữ SPACE thì khóa di chuyển Trái/Phải và khóa chỉnh góc
         } 
         // Khi người chơi vừa nhả phím SPACE ra
@@ -71,25 +77,27 @@ public class Player extends Character {
 
         // 2. Xử lý di chuyển Trái / Phải (Chỉ chạy khi không giữ SPACE)
         float speed = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
+        if (Gdx.input.isKeyPressed(left) && inTurn) {
             speed -= moveSpeed;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
+        if (Gdx.input.isKeyPressed(right) && inTurn) {
             speed += moveSpeed;
         }
-        
         // Chỉ gọi move(speed) khi có bấm phím (nếu bấm đồng thời cả Trái & Phải thì speed = 0 -> đứng im)
         if (speed != 0f) {
-            move(speed);
+            move(speed, dt, terrain);
         }
 
-        // 3. Xử lý chỉnh góc bắn Lên / Xuống (nhân với dt để mượt ở mọi FPS)
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+        if (Gdx.input.isKeyPressed(up)) {
             changeAngle(angleSpeed * dt);
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
+        if (Gdx.input.isKeyPressed(down)) {
             changeAngle(-angleSpeed * dt);
         }
+    }
+
+    public void handleInput(float dt, boolean inTurn, Terrain terrain){
+        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn, terrain);
     }
 
     // Thực hiện nhả đạn và chuyển sang trạng thái SHOOTING
@@ -99,19 +107,67 @@ public class Player extends Character {
         shootPower = 0f;
         
         // Gọi hàm shoot() của Character để khóa di chuyển và bật State.SHOOTING
-        //shoot();
+        super.shoot();
+        isReadyToShoot = true;
+    }
+
+    // ==================== CÁC HÀM BẮN ĐẠN (KHỚP VỚI 3 CONSTRUCTOR CỦA PROJECTILE) ====================
+    /**
+     * 2. Bắn đạn với bán kính nổ (explosrad) và sát thương (dmg) tùy chỉnh
+     */
+    public Projectile shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture) {
+        return shoot(windForce, 1, explosrad, dmg, bulletTexture);
+    }
+
+    /**
+     * 3. Bắn đạn tùy chỉnh đầy đủ: hệ số ăn gió (windEffectiveness), bán kính nổ (explosrad), sát thương (dmg)
+     */
+    public Projectile shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture) {
+        super.shoot();
+        isReadyToShoot = false;
+
+        Vector2 spawnPos = getBulletSpawnPosition();
+        float actualAngle = getActualShootAngle();
+        float actualPower = lastShotPower;
+
+        Projectile p = new Projectile(
+            spawnPos.x, 
+            spawnPos.y, 
+            actualAngle, 
+            actualPower, 
+            windForce, 
+            windEffectiveness, 
+            explosrad, 
+            dmg, 
+            bulletTexture
+        );
+        lastShotPower = 0;
+        return p;
     }
 
     // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
     public Vector2 getBulletSpawnPosition() {
-        return new Vector2(
+        Vector2 sp = new Vector2(
             position.x + PLAYER_WIDTH / 2f,
             position.y + PLAYER_HEIGHT / 2f
         );
+        float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
+        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(getActualShootAngle()));
+        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(getActualShootAngle()));
+
+        return sp;
+
+    }
+
+    public void resetCharge() {
+        isCharging = false;
+        shootPower = 0f;
     }
 
     // ==================== GETTERS CHO UI & GAMEWORLD ====================
     public float getShootPower() { return shootPower; }
     public float getLastShotPower() { return lastShotPower; }
+    public void setLastShotPower(float chim) {lastShotPower = chim;}
     public boolean isCharging() { return isCharging; }
+    public boolean isReadyToShoot() { return isReadyToShoot; }
 }

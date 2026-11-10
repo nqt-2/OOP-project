@@ -1,0 +1,15 @@
+bigAtlas.png
+size:4096,2048
+repeat:none
+AngleIndicator
+bounds:2,487,2186,153
+Gameover
+bounds:2,642,3121,957
+ThanhLuc
+bounds:1184,9,1173,476
+projectile-greenrocket
+bounds:3125,1099,761,500
+projectile-rock
+bounds:3125,643,603,454
+testRec
+bounds:2,2,1180,483
