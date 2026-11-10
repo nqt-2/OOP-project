@@ -1,0 +1,27 @@
+
+backButtonSkin.png
+size: 1024, 1024
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+back button down
+  rotate: false
+  xy: 1, 441
+  size: 416, 510
+  orig: 416, 510
+  offset: 0, 0
+  index: -1
+back button over
+  rotate: false
+  xy: 1, 1
+  size: 416, 438
+  orig: 416, 438
+  offset: 0, 0
+  index: -1
+back button up
+  rotate: false
+  xy: 419, 513
+  size: 416, 438
+  orig: 416, 438
+  offset: 0, 0
+  index: -1
