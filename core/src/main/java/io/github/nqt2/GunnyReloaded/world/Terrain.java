@@ -2,29 +2,44 @@ package io.github.nqt2.GunnyReloaded.world;
 
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.Gdx;
 
 public class Terrain {
     private Pixmap pixmap;
     private Texture terrainTexture;
+    private Pixmap decorPixmap;
+    private Texture decorTexture;
     private Texture backgroundTexture;
     private int mapWidth;
     private int mapHeight;
     private boolean[][] collisionMask;
+    private boolean[][] decorMask;
 
     public Terrain(String mapAssetPath, String backgroundAssetPath) {
+        this(mapAssetPath, null, backgroundAssetPath);
+    }
+
+    public Terrain(String mapAssetPath, String decorAssetPath, String backgroundAssetPath) {
         // 1. Khởi tạo ảnh địa hình và thông số kích thước
         this.pixmap = new Pixmap(Gdx.files.internal(mapAssetPath));
+        this.pixmap.setBlending(Pixmap.Blending.None);
         this.mapWidth = pixmap.getWidth();
         this.mapHeight = pixmap.getHeight();
         this.terrainTexture = new Texture(pixmap);
+
+        // 2. Khởi tạo ảnh trang trí (nếu có)
+        if (decorAssetPath != null) {
+            this.decorPixmap = new Pixmap(Gdx.files.internal(decorAssetPath));
+            this.decorPixmap.setBlending(Pixmap.Blending.None);
+            this.decorTexture = new Texture(decorPixmap);
+        }
         
-        // 2. Khởi tạo ảnh nền phía sau
+        // 3. Khởi tạo ảnh nền phía sau
         this.backgroundTexture = new Texture(Gdx.files.internal(backgroundAssetPath));
         
-        // 3. Tạo collision mask ban đầu
+        // 4. Tạo collision mask ban đầu
         generateCollisionMask();
     }
 
@@ -46,12 +61,19 @@ public class Terrain {
 
         // 2. Vẽ địa hình đè lên (Những chỗ Alpha = 0 sẽ nhìn xuyên ra Background)
         batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
+
+        // 3. Vẽ lớp vật trang trí đè lên địa hình (nằm dưới nhân vật và đạn)
+        if (decorTexture != null) {
+            batch.draw(decorTexture, 0, 0, mapWidth, mapHeight);
+        }
     }
 
     public void render(SpriteBatch batch, int screenWidth, int screenHeight){
         batch.draw(backgroundTexture, 0, 0, screenWidth, screenHeight);
         batch.draw(terrainTexture, 0, 0, mapWidth, mapHeight);
-        
+        if (decorTexture != null) {
+            batch.draw(decorTexture, 0, 0, mapWidth, mapHeight);
+        }
     }
 
     //Khởi tạo mảng va chạm ban đầu (Chỉ chạy 1 lần khi load map)
@@ -64,6 +86,16 @@ public class Terrain {
                 int alpha = pixelColor & 0xFF; // Lấy kênh Alpha (8 bit thấp)
                 // Nếu alpha > 0 (không trong suốt) thì coi là có đất cứng (địa hình)
                 collisionMask[i][j] = (alpha > 0);
+            }
+        }
+
+        if (decorPixmap != null) {
+            decorMask = new boolean[mapWidth][mapHeight];
+            for (int i = 0; i < mapWidth; i++) {
+                for (int j = 0; j < mapHeight; j++) {
+                    int alpha = decorPixmap.getPixel(i, j) & 0xFF;
+                    decorMask[i][j] = (alpha > 0);
+                }
             }
         }
     }
@@ -123,11 +155,95 @@ public class Terrain {
             terrainTexture.draw(subPixmap, startX, startY);
             subPixmap.dispose();
         }
+
+        // 3. Xóa toàn bộ vật trang trí nào chạm vào vùng nổ (cộng thêm lề 2px để bắt trọn vật đặt sát mặt đất vừa nổ)
+        destroyDecorInRadius(gameX, gameY, radius + 2);
+    }
+
+    /**
+     * Quét hình tròn bán kính radius tại (gameX, gameY); nếu chạm trúng bất kỳ pixel nào của vật trang trí,
+     * dùng Flood-fill (BFS 8 hướng) xóa sạch toàn bộ cụm pixel của vật trang trí đó.
+     */
+    public void destroyDecorInRadius(float gameX, float gameY, int radius) {
+        if (decorPixmap == null || decorMask == null) return;
+
+        int centerX = (int) gameX;
+        int centerY = mapHeight - 1 - (int) gameY;
+
+        int startX = Math.max(0, centerX - radius);
+        int endX = Math.min(mapWidth - 1, centerX + radius);
+        int startY = Math.max(0, centerY - radius);
+        int endY = Math.min(mapHeight - 1, centerY + radius);
+
+        int radiusSq = radius * radius;
+        boolean decorChanged = false;
+        int minModX = mapWidth;
+        int maxModX = -1;
+        int minModY = mapHeight;
+        int maxModY = -1;
+
+        IntArray queue = null;
+
+        for (int x = startX; x <= endX; x++) {
+            for (int y = startY; y <= endY; y++) {
+                int dx = x - centerX;
+                int dy = y - centerY;
+                if ((dx * dx + dy * dy) <= radiusSq && decorMask[x][y]) {
+                    if (queue == null) {
+                        queue = new IntArray();
+                    }
+                    decorChanged = true;
+
+                    // Đánh dấu và đưa điểm khởi đầu vào hàng đợi BFS
+                    decorMask[x][y] = false;
+                    decorPixmap.drawPixel(x, y, 0x00000000);
+                    queue.add(x);
+                    queue.add(y);
+
+                    while (queue.size > 0) {
+                        int cy = queue.pop();
+                        int cx = queue.pop();
+
+                        if (cx < minModX) minModX = cx;
+                        if (cx > maxModX) maxModX = cx;
+                        if (cy < minModY) minModY = cy;
+                        if (cy > maxModY) maxModY = cy;
+
+                        // Loang 8 hướng xung quanh để xóa trọn vẹn cả vật trang trí
+                        for (int nx = cx - 1; nx <= cx + 1; nx++) {
+                            if (nx < 0 || nx >= mapWidth) continue;
+                            for (int ny = cy - 1; ny <= cy + 1; ny++) {
+                                if (ny < 0 || ny >= mapHeight) continue;
+                                if (decorMask[nx][ny]) {
+                                    decorMask[nx][ny] = false;
+                                    decorPixmap.drawPixel(nx, ny, 0x00000000);
+                                    queue.add(nx);
+                                    queue.add(ny);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (decorChanged && maxModX >= minModX && maxModY >= minModY) {
+            int updateWidth = maxModX - minModX + 1;
+            int updateHeight = maxModY - minModY + 1;
+
+            Pixmap subPixmap = new Pixmap(updateWidth, updateHeight, decorPixmap.getFormat());
+            subPixmap.setBlending(Pixmap.Blending.None);
+            subPixmap.drawPixmap(decorPixmap, 0, 0, minModX, minModY, updateWidth, updateHeight);
+            decorTexture.draw(subPixmap, minModX, minModY);
+            subPixmap.dispose();
+        }
     }
 
     public void dispose(){
         if (pixmap != null) pixmap.dispose();
         if (terrainTexture != null) terrainTexture.dispose();
+        if (decorPixmap != null) decorPixmap.dispose();
+        if (decorTexture != null) decorTexture.dispose();
         if (backgroundTexture != null) backgroundTexture.dispose();
         Gdx.app.log("Terrain", "Terrain disposed!");
     }
