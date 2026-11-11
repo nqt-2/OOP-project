@@ -103,7 +103,5 @@ public class ProjectilePlayerHandler {
     public boolean isAllProjectilesDestroyed() {
         return activeProjectiles.isEmpty();
     }
-    public List<Projectile> getActiveProjectiles() {
-        return activeProjectiles;
-    }
+    
 }
