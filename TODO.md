@@ -19,15 +19,15 @@ Dưới đây là danh sách các lỗi và điểm cần tối ưu được tì
   - **Vấn đề:** Nếu người chơi bắt đầu nhấn `SPACE` ngay lúc `playerTimer` vừa hết giờ (khi `shootPower < 3.6f`), lượt bị chuyển sang người khác nhưng cờ `isCharging` của người chơi đó vẫn đang là `true`. Đến vòng sau, ngay frame đầu tiên khi tới lượt mình, `handleInput` thấy `isCharging == true` mà không giữ `SPACE` nên gọi `releaseShot()` bắn luôn với lực cực nhẹ và mất lượt.
   - **Đã sửa:** Thêm hàm `resetCharge()` trong `Player` và gọi khi kết thúc lượt trong `GameWorld.update()` để reset `isCharging = false` và `shootPower = 0f`.
 
-- [ ] **3. Đạn bay nhanh xuyên qua địa hình mỏng hoặc nhân vật (Tunneling)** (`ProjectilePlayerHandler.java:L70-90`)
+- [x] **3. Đạn bay nhanh xuyên qua địa hình mỏng hoặc nhân vật (Tunneling)** (`ProjectilePlayerHandler.java:L47-84`)
   - **Hiện trạng:** Mỗi frame, `checkCollision()` kiểm tra xem đạn có chạm đất hoặc chạm nhân vật không.
   - **Vấn đề:** Khi bắn full lực (`969`), đạn di chuyển ~16 pixel mỗi frame (ở 60 FPS) hoặc ~32 pixel nếu bị tụt FPS. `checkCollision()` chỉ kiểm tra đúng 1 điểm cuối `(bulletX, bulletY)` mà bỏ qua `projectile.getOldPos()`.
-  - **Cách sửa:** Nội suy (dò từng bước nhỏ 2–4 pixel) trên đoạn thẳng nối từ `projectile.getOldPos()` đến `projectile.getPosition()` để kiểm tra `terrain.isSolid()` và `character.getBounds().contains()`.
+  - **Đã sửa:** Nội suy theo từng bước tối đa `2` pixel dọc đoạn thẳng từ `projectile.getOldPos()` đến `projectile.getPosition()`, cập nhật vị trí đạn về đúng điểm va chạm trước khi gọi `triggerExplosion()`.
 
-- [ ] **4. Khoảng cách nổ (AOE) tính từ góc dưới-trái của nhân vật thay vì tâm nhân vật** (`ProjectilePlayerHandler.java:L99-105`)
+- [x] **4. Khoảng cách nổ (AOE) tính từ góc dưới-trái của nhân vật thay vì tâm nhân vật** (`ProjectilePlayerHandler.java:L86-104`)
   - **Hiện trạng:** `triggerExplosion()` tính sát thương nổ lan dựa trên khoảng cách từ tâm vụ nổ đến `c.getPosition()`.
   - **Vấn đề:** `c.getPosition()` là góc dưới-trái của hitbox `69x69`. Nếu đạn trúng góc trên-phải của nhân vật (`+69, +69`), khoảng cách tới `c.getPosition()` là `97.5` pixel — gần như ở rìa bán kính nổ (`69 * 1.5 = 103.5`), khiến cú bắn trúng trực diện vào đầu/vai chỉ gây ~20 sát thương thay vì ~360 sát thương.
-  - **Cách sửa:** Tính khoảng cách từ tâm của `c.getBounds()` (`c.getPosition().x + c.getBounds().width / 2f`, `c.getPosition().y + c.getBounds().height / 2f`).
+  - **Đã sửa:** Tính khoảng cách từ tâm của `c.getBounds()` (`c.getPosition().x + c.getBounds().width / 2f`, `c.getPosition().y + c.getBounds().height / 2f`) tới tâm vụ nổ.
 
 - [ ] **5. Kiểm tra mặt đất chỉ xét đúng 1 pixel ở mép trái và lỗi vận tốc trục Y khi leo dốc** (`Character.java:L106-119`, `Character.java:L249-280`)
   - **Hiện trạng:** `Character.update()` và `Character.move()` gọi `terrain.isSolid(position.x, position.y)` để kiểm tra đất và vách tường.

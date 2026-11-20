@@ -30,6 +30,7 @@ public class Projectile {
     // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion) {
         this.position = new Vector2(startX, startY);
+        this.oldPos.set(startX, startY);
         this.windForce = windForce;
 
         // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
