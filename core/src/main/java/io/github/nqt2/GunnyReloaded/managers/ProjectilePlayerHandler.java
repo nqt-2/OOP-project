@@ -53,6 +53,9 @@ public class ProjectilePlayerHandler {
             return true;
         }
 
+        // Xóa vật trang trí nếu đạn bay ngang quệt trúng (bán kính thân đạn ~8px) nhưng không làm nổ đạn
+        terrain.destroyDecorInRadius(bulletX, bulletY, 8);
+
         if (terrain.isSolid(bulletX, bulletY)) {
             triggerExplosion(projectile, terrain, characters);
             return true;
