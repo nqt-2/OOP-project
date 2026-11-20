@@ -1,7 +1,5 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
-import java.util.List;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;

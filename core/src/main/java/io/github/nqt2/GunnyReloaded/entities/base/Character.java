@@ -1,13 +1,12 @@
 package io.github.nqt2.GunnyReloaded.entities.base;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-
 import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 public abstract class Character {
@@ -286,7 +285,7 @@ public abstract class Character {
     }
 
     public void changeAngle(float deltaAngle) {
-        this.shootAngle = Math.max(-90, Math.min(90, this.shootAngle + deltaAngle));
+        this.shootAngle = MathUtils.clamp(shootAngle + deltaAngle, -90f, 90f);
     }
 
     public void takeDamage(int damage) {

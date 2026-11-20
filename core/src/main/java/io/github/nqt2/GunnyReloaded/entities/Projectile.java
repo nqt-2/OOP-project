@@ -28,7 +28,7 @@ public class Projectile {
     private final Vector2 oldPos = new Vector2();
 
     // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion) {
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion){
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
@@ -55,6 +55,10 @@ public class Projectile {
 
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce,  TextureRegion textureRegion) {
         this(startX, startY, angleDeg, power, windForce, 36, 69, textureRegion);
+    }
+
+    public Projectile(Vector2 spawnPos, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion){
+        this(spawnPos.x, spawnPos.y, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion);
     }
     
     public void update(float dt, float gravity) {

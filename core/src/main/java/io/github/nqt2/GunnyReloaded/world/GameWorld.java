@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
 import io.github.nqt2.GunnyReloaded.entities.Player;
@@ -27,16 +28,17 @@ public class GameWorld {
 
     private float gravity = -980f;
     private float windNow;
+    public static float MAX_WIND = 6.9f;
 
     private float playerTimer;
     private float delayAfterShot;
     private int playerAliveLeft;
     private int currentPlayerIndex = 0;
     private boolean pAlive[];
-    
-
     public static final float PLAYER_COUNT_FROM = 16f;
     public static final float DELAY = 1.36f;
+
+    private final Vector2 trackingProjOldPos = new Vector2();
 
     public  GameWorld(String atlasPath){
         this(new TextureAtlas(atlasPath));
@@ -82,7 +84,7 @@ public class GameWorld {
     public void update(float dt, Viewport viewport) {
         if (endGame()) return;
 
-        //windNow = MathUtils.random(-6.9f, 6.9f);
+        //windNow = MathUtils.random(-MAX_WIND, MAX_WIND);
 
         //turn managing
         if (player.getCurrentState().toString() == "DEAD" && pAlive[currentPlayerIndex]){
@@ -99,8 +101,10 @@ public class GameWorld {
             viewport.getCamera().position.set(player.getPosition(), 0);
         } else if (!projectilePlayerHandler.isAllProjectilesDestroyed()) {
             //camera follow projectile after shot
-            viewport.getCamera().position.set(projectilePlayerHandler.activeProjectiles.getFirst().getPosition(), 0);
-        } else if ( delayAfterShot > 0f) {
+            trackingProjOldPos.set(projectilePlayerHandler.activeProjectiles.getFirst().getPosition());
+            viewport.getCamera().position.set(trackingProjOldPos, 0);
+        } else if ( delayAfterShot > 0f && pAlive[currentPlayerIndex]) {
+            viewport.getCamera().position.set(trackingProjOldPos, 0);
             delayAfterShot -= dt;
         } else {
             playerTimer = PLAYER_COUNT_FROM;
@@ -108,7 +112,7 @@ public class GameWorld {
             player.resetCharge();
             player.refillStamina();
             if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
-            else currentPlayerIndex = 0;
+            else currentPlayerIndex = 0;            
             player = playerList.get(currentPlayerIndex);
         }
         //end turn managing
@@ -116,7 +120,6 @@ public class GameWorld {
         viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
         viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
         viewport.getCamera().update();
-
         
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
