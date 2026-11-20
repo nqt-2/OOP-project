@@ -29,22 +29,22 @@ Dưới đây là danh sách các lỗi và điểm cần tối ưu được tì
   - **Vấn đề:** `c.getPosition()` là góc dưới-trái của hitbox `69x69`. Nếu đạn trúng góc trên-phải của nhân vật (`+69, +69`), khoảng cách tới `c.getPosition()` là `97.5` pixel — gần như ở rìa bán kính nổ (`69 * 1.5 = 103.5`), khiến cú bắn trúng trực diện vào đầu/vai chỉ gây ~20 sát thương thay vì ~360 sát thương.
   - **Đã sửa:** Tính khoảng cách từ tâm của `c.getBounds()` (`c.getPosition().x + c.getBounds().width / 2f`, `c.getPosition().y + c.getBounds().height / 2f`) tới tâm vụ nổ.
 
-- [ ] **5. Kiểm tra mặt đất chỉ xét đúng 1 pixel ở mép trái và lỗi vận tốc trục Y khi leo dốc** (`Character.java:L106-119`, `Character.java:L249-280`)
+- [x] **5. Kiểm tra mặt đất chỉ xét đúng 1 pixel ở mép trái và lỗi vận tốc trục Y khi leo dốc** (`Character.java:L99-141`, `Character.java:L240-279`)
   - **Hiện trạng:** `Character.update()` và `Character.move()` gọi `terrain.isSolid(position.x, position.y)` để kiểm tra đất và vách tường.
   - **Vấn đề:**
     1. Hitbox rộng `69` pixel từ `position.x` đến `position.x + bounds.width`, nhưng chỉ kiểm tra tại `position.x` (mép ngoài cùng bên trái). Đứng ở mép vực bên trái sẽ bị rơi dù 95% thân người vẫn ở trên đất.
-    2. Trong `move()`, khi bị vách tường chặn (`canMove == false`), `velocity.x` không được gán về `0` và trạng thái vẫn chuyển sang `WALK` làm tốn Stamina. Khi leo dốc (`canMove == true`), gán `velocity.y = targetvY * 0.36f / dt` làm nhân vật bị hất tung hoặc giật cục.
-  - **Cách sửa:** Kiểm tra va chạm đất ở điểm chính giữa đáy chân (`position.x + bounds.width / 2f, position.y`). Khi bước lên/xuống dốc trong `move()`, cộng trực tiếp `position.y += targetvY` thay vì gán `velocity.y`; nếu `!canMove` thì đặt `velocity.x = 0` và `setCurrentState(State.IDLE)`.
+    2. Trong `move()`, khi bị vách tường chặn (`canMove == false`), `velocity.x` không được gán về `0` và trạng thái vẫn chuyển sang `WALK` làm tốn Stamina. Khi leo dốc (`canMove == true`), gán `velocity.y = targetvY / dt` mà không reset `velocity.y` khi đứng trên đất làm nhân vật bị hất tung; vòng lặp đi xuống dốc cũng bị thoát ngay ở `drop = 0`. Ngoài ra khi rơi, `velocity.x -= 3.6 * dt` đẩy nhân vật trôi sang trái.
+  - **Đã sửa:** Kiểm tra va chạm đất ở tâm đáy chân (`position.x + bounds.width / 2f`), hãm `velocity.x` về `0` đúng hướng khi rơi, cộng trực tiếp `position.y += targetvY` và sửa vòng lặp bám dốc xuống trong `move()`, reset `velocity.y = 0` khi chạm đất, và chuyển về `State.IDLE` khi bị tường chặn.
 
-- [ ] **6. Vị trí xuất hiện viên đạn dùng sai kích thước cố định và dễ tự nổ vào mặt người bắn** (`Player.java:L151-162`)
+- [x] **6. Vị trí xuất hiện viên đạn dùng sai kích thước cố định và dễ tự nổ vào mặt người bắn** (`Player.java:L144-160`, `Projectile.java:L26-27, L132-138`, `ProjectilePlayerHandler.java:L77`)
   - **Hiện trạng:** `getBulletSpawnPosition()` tính tọa độ xuất phát của viên đạn khi bắn.
   - **Vấn đề:** Hàm dùng hằng số `PLAYER_WIDTH / 2f` (`32f`) thay vì kích thước thực tế `bounds.width / 2f` (`69 / 2f`). Ngoài ra, việc đẩy vị trí đạn ra xa `hitBoxRadius` (~48.8 pixel) khiến khi người chơi đứng sát vách đá/dốc nghiêng, viên đạn sinh ra nằm sâu bên trong lòng đất và nổ ngay lập tức vào mặt người bắn ở frame đầu tiên.
-  - **Cách sửa:** Dùng `bounds.width` / `bounds.height` thay cho `PLAYER_WIDTH` / `PLAYER_HEIGHT`, đồng thời cho phép đạn bỏ qua va chạm với chính người bắn trong vài frame đầu hoặc sinh đạn gần tâm hơn.
+  - **Đã sửa:** Dùng `bounds.width / 2f` và `bounds.height / 2f`, sinh đạn gần tâm nhân vật hơn (`spawnOffset = 12f`), gắn `owner` cho `Projectile` và bỏ qua va chạm với chính người bắn trong `0.15s` đầu.
 
-- [ ] **7. Rò rỉ bộ nhớ (Memory Leak) của `FreeTypeFontGenerator` và `TextureAtlas` sau mỗi ván chơi** (`GameScreen.java:L86-90`, `GameWorld.java:L56-62, L139-142`)
+- [x] **7. Rò rỉ bộ nhớ (Memory Leak) của `FreeTypeFontGenerator` và `TextureAtlas` sau mỗi ván chơi** (`GameScreen.java:L86-91`, `GameWorld.java:L22-23, L55-63, L146-150`)
   - **Hiện trạng:** Khởi tạo `new FreeTypeFontGenerator(...)` trong `GameScreen` và `new TextureAtlas("Player_Texture/playerAtlas.atlas")` (`tess`) trong `GameWorld`.
-  - **Vấn đề:** Không gọi `generator.dispose()` sau khi tạo font, và không giải phóng `tess.dispose()` trong `GameWorld.dispose()`. Mỗi lần quay về Menu và tạo ván mới, bộ nhớ native/GPU sẽ bị rò rỉ.
-  - **Cách sửa:** Gọi `generator.dispose()` ngay sau dòng `font = generator.generateFont(parameter);` trong `GameScreen`, và lưu `tess` thành biến thực thể trong `GameWorld` để gọi `tess.dispose()` khi `GameWorld.dispose()`.
+  - **Vấn đề:** Không gọi `generator.dispose()` sau khi tạo font, không giải phóng `playerAtlas` trong `GameWorld.dispose()`, và `bigAtlas` bị `dispose()` 2 lần (ở cả `GameWorld` và `GameScreen`).
+  - **Đã sửa:** Gọi `generator.dispose()` ngay sau `generateFont(parameter)`, lưu `playerAtlas` làm thuộc tính của `GameWorld` để giải phóng trong `GameWorld.dispose()`, và chỉ để chủ sở hữu giải phóng `bigAtlas` tránh double-dispose.
 
 ---
 
@@ -54,9 +54,9 @@ Dưới đây là danh sách các lỗi và điểm cần tối ưu được tì
   - **Vấn đề:** `spinRot += spinSpeed * velocity.len()` nằm trong hàm `render()` và không nhân với `dt`. Màn hình 144Hz sẽ làm đạn xoay nhanh gấp 2.4 lần màn hình 60Hz.
   - **Cách sửa:** Chuyển phép cộng góc xoay vào `Projectile.update(float dt, float gravity)` và nhân thêm `dt`.
 
-- [ ] **9. So sánh `Enum` qua `.toString() == "DEAD"` và chậm cập nhật số người sống sót** (`GameWorld.java:L97-102`)
+- [x] **9. So sánh `Enum` qua `.toString() == "DEAD"` và chậm cập nhật số người sống sót** (`GameWorld.java:L90-124`)
   - **Vấn đề:** Dùng `==` để so sánh chuỗi trong Java, và chỉ kiểm tra trạng thái `DEAD` đối với người chơi đang trong lượt (`player`). Nếu người chơi B bị bắn chết trong lượt của người chơi A, `playerAliveLeft` và `pAlive` không giảm ngay mà phải đợi vòng lượt chạy tới xác của người chơi B mới cập nhật (và xác chết vẫn nhận lượt trong 1 frame).
-  - **Cách sửa:** Dùng `== Character.State.DEAD`, duyệt kiểm tra toàn bộ `playerList` mỗi frame để cập nhật `pAlive` / `playerAliveLeft` ngay lập tức, và bỏ qua người chơi đã chết khi chuyển `currentPlayerIndex`.
+  - **Đã sửa:** So sánh trực tiếp bằng `== Character.State.DEAD`, duyệt toàn bộ `playerList` mỗi frame để cập nhật `pAlive` và `playerAliveLeft` ngay lập tức (kèm kiểm tra `endGame()`), và bỏ qua người chơi đã chết khi chuyển `currentPlayerIndex`.
 
 - [ ] **10. Đường dẫn file ảnh dùng dấu gạch chéo ngược `\` của Windows** (`MainMenuScreen.java:L34`)
   - **Vấn đề:** `"Game_Texture\\demomenu_removebg.png"` chạy được khi mở thư mục trên Windows nhưng sẽ crash (`GdxRuntimeException: Couldn't load file`) khi đóng gói ra file `.jar` hoặc chạy trên macOS/Linux.

@@ -96,24 +96,26 @@ public abstract class Character {
             return;
         }
 
+        float footX = position.x + bounds.width / 2f;
+
         // RULE [FALLING]: Bắt buộc chuyển sang FALLING khi isGrounded == false (bị đục đất bên dưới)
         if (!isGrounded) {
             setCurrentState(State.FALLING);
-            velocity.x -= 3.6*dt; //giam? dan` vt ngang khi đang rơi tự do
+            if (velocity.x > 0f) velocity.x = Math.max(0f, velocity.x - 3.6f * dt);
+            else if (velocity.x < 0f) velocity.x = Math.min(0f, velocity.x + 3.6f * dt);
             velocity.y += gravity * dt;
 
             // Kiểm tra chạm đất
-            if (terrain.isSolid(position.x, position.y)) {
+            if (terrain.isSolid(footX, position.y)) {
                 // Đẩy nhân vật lên khỏi bề mặt đất
-                while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
+                while (terrain.isSolid(footX, position.y) && position.y < terrain.getMapHeight()) {
                     position.y += 1f;
                 }
-                if (velocity.y < 3.6f)velocity.y = 0f;
-                //vx = 0f;
+                if (velocity.y < 3.6f) velocity.y = 0f;
                 isGrounded = true;
             }
         } else {
-            if (!terrain.isSolid(position.x + velocity.x*dt, position.y - 1f)) {
+            if (!terrain.isSolid(footX + velocity.x * dt, position.y - 1f)) {
                 isGrounded = false;
             }
         }
@@ -131,9 +133,10 @@ public abstract class Character {
         
         updateStateTransitions();
 
-        // Reset vận tốc ngang sau mỗi frame (trừ khi HIT va` FALLING)
+        // Reset vận tốc sau mỗi frame khi đang đứng trên đất
         if (isGrounded) {
             velocity.x = 0;
+            velocity.y = 0;
         }
     }
 
@@ -228,37 +231,35 @@ public abstract class Character {
         // RULE: Khóa di chuyển khi đang FALLING, SHOOTING, HIT, DEAD hoặc không chạm đất
         if (isInputLocked()) return;
 
-        int pivot = 0;
         if (speed < 0) {
             isFacingRight = false;
-            pivot = -1;
         } else if (speed > 0) {
             isFacingRight = true;
-            pivot = 1;
         }
 
         // RULE [WALK]: Chỉ chuyển sang WALK khi isGrounded == true và có input di chuyển (còn Stamina)
         if (currentStamina > 0) {
-            float nextX = position.x + pivot;
+            float footX = position.x + bounds.width / 2f;
+            float nextFootX = footX + speed * dt;
             boolean canMove = false;
             int targetvY = 0;
 
-        // Kiểm tra xem phía trước có bị vách núi chặn không
-            if (terrain.isSolid(nextX, position.y)) {
-            // Thử leo lên tối đa MAX_CLIMB pixel
+            // Kiểm tra xem phía trước có bị vách núi chặn không
+            if (terrain.isSolid(nextFootX, position.y)) {
+                // Thử leo lên tối đa MAX_CLIMB pixel
                 for (int climb = 1; climb <= MAX_CLIMB; climb++) {
-                    if (!terrain.isSolid(nextX, position.y + climb)) {
-                    targetvY += climb;
-                    canMove = true;
-                    break;
+                    if (!terrain.isSolid(nextFootX, position.y + climb)) {
+                        targetvY = climb;
+                        canMove = true;
+                        break;
                     }
                 }
             } else {
-            // Đường bằng hoặc dốc xuống: dò xuống dưới để nhân vật bám sát mặt đất
+                // Đường bằng hoặc dốc xuống: dò xuống dưới để nhân vật bám sát mặt đất
                 canMove = true;
-                for (int drop = 0; drop < MAX_CLIMB; drop++) {
-                    if (!terrain.isSolid(nextX, position.y - drop)) {
-                        targetvY -= drop;
+                for (int drop = 1; drop <= MAX_CLIMB; drop++) {
+                    if (terrain.isSolid(nextFootX, position.y - drop)) {
+                        targetvY = -(drop - 1);
                         break;
                     }
                 }
@@ -266,11 +267,14 @@ public abstract class Character {
 
             if (canMove) {
                 velocity.x = speed;
-                velocity.y = targetvY/dt;
+                position.y += targetvY;
+                velocity.y = 0f;
+                setCurrentState(State.WALK);
             } else {
-                velocity.y = 0f; 
+                velocity.x = 0f;
+                velocity.y = 0f;
+                setCurrentState(State.IDLE);
             }
-            setCurrentState(State.WALK);
         } else {
             this.velocity.x = 0;
             setCurrentState(State.IDLE);

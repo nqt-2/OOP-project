@@ -74,6 +74,7 @@ public class ProjectilePlayerHandler {
 
             // 2. Cụm: Projectile vs Character
             for (Character character : characters) {
+                if (projectile.shouldIgnoreCharacter(character)) continue;
                 if (character.getBounds().contains(sampleX, sampleY)) {
                     projectile.getPosition().set(sampleX, sampleY);
                     triggerExplosion(projectile, terrain, characters);

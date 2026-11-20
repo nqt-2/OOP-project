@@ -88,6 +88,7 @@ public class GameScreen extends ScreenAdapter {
         parameter.size = 30;
         parameter.color = Color.RED;
         font = generator.generateFont(parameter);
+        generator.dispose();
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
         playerLeft = new Label("Player left: ", new LabelStyle(font, Color.BLACK));
