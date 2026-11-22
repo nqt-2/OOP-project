@@ -141,22 +141,22 @@ public class Player extends Character {
             dmg, 
             bulletTexture
         );
+        p.setOwner(this);
         lastShotPower = 0;
         return p;
     }
 
-    // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
+    // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (từ tâm hitbox thực tế)
     public Vector2 getBulletSpawnPosition() {
-        Vector2 sp = new Vector2(
-            position.x + PLAYER_WIDTH / 2f,
-            position.y + PLAYER_HEIGHT / 2f
+        float centerX = position.x + bounds.width / 2f;
+        float centerY = position.y + bounds.height / 2f;
+        float rad = (float) Math.toRadians(getActualShootAngle());
+        float spawnOffset = 12f;
+
+        return new Vector2(
+            centerX + spawnOffset * (float) Math.cos(rad),
+            centerY + spawnOffset * (float) Math.sin(rad)
         );
-        float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
-        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(getActualShootAngle()));
-        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(getActualShootAngle()));
-
-        return sp;
-
     }
 
     public void resetCharge() {

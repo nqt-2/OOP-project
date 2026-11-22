@@ -1,6 +1,7 @@
 package io.github.nqt2.GunnyReloaded.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.entities.Player;
 import io.github.nqt2.GunnyReloaded.entities.Projectile;
@@ -30,9 +31,9 @@ public class ProjectilePlayerHandler {
             // 1. Đạn tự tính gia tốc, vận tốc, vị trí mới & thời gian sống
             projectile.update(dt, grav);
 
-            // 2. Kiểm tra va chạm ngay tại vị trí vừa nhích đến
-            if (checkCollision(projectile, terrain, characters)) {
-                    projectile.destroyProjectile(); // Đã va chạm -> Kích hoạt nổ/hủy
+            // 2. Kiểm tra va chạm dọc theo đoạn đường vừa di chuyển (nếu đạn chưa hết thời gian sống)
+            if (!projectile.isDestroyed() && checkCollision(projectile, terrain, characters)) {
+                projectile.destroyProjectile(); // Đã va chạm -> Kích hoạt nổ/hủy
             }
             
 
@@ -44,26 +45,41 @@ public class ProjectilePlayerHandler {
     }
     
     public boolean checkCollision(Projectile projectile, Terrain terrain, List<Player> characters) {
-        // 1. Cụm: Projectile vs Terrain (ĐÃ MỞ COMMENT VÀ SỬA LẠI CHO ĐÚNG)
-        // Lấy tọa độ hiện tại của viên đạn để check xem điểm đó có phải là đất cứng (Solid) không
-        float bulletX = projectile.getPosition().x;
-        float bulletY = projectile.getPosition().y;
+        Vector2 start = projectile.getOldPos();
+        Vector2 end = projectile.getPosition();
 
-        if (bulletX < 0 || bulletX >= terrain.getMapWidth() || bulletY < 0) {
-            return true;
-        }
+        float dx = end.x - start.x;
+        float dy = end.y - start.y;
+        float distance = Vector2.len(dx, dy);
+        int steps = Math.max(1, (int) Math.ceil(distance / 2f));
 
-        if (terrain.isSolid(bulletX, bulletY)) {
-            triggerExplosion(projectile, terrain, characters);
-            return true;
-        }
+        for (int i = 1; i <= steps; i++) {
+            float t = (float) i / steps;
+            float sampleX = start.x + dx * t;
+            float sampleY = start.y + dy * t;
 
-        // 2. Cụm: Projectile vs Character
-        for (Character character : characters) {
+            if (sampleX < 0 || sampleX >= terrain.getMapWidth() || sampleY < 0) {
+                return true;
+            }
 
-            if (character.getBounds().contains(projectile.getPosition())) {
+            // Xóa vật trang trí nếu đạn bay ngang quệt trúng (bán kính thân đạn ~8px) nhưng không làm nổ đạn
+            terrain.destroyDecorInRadius(sampleX, sampleY, 8);
+
+            // 1. Cụm: Projectile vs Terrain
+            if (terrain.isSolid(sampleX, sampleY)) {
+                projectile.getPosition().set(sampleX, sampleY);
                 triggerExplosion(projectile, terrain, characters);
                 return true;
+            }
+
+            // 2. Cụm: Projectile vs Character
+            for (Character character : characters) {
+                if (projectile.shouldIgnoreCharacter(character)) continue;
+                if (character.getBounds().contains(sampleX, sampleY)) {
+                    projectile.getPosition().set(sampleX, sampleY);
+                    triggerExplosion(projectile, terrain, characters);
+                    return true;
+                }
             }
         }
         return false;
@@ -72,14 +88,20 @@ public class ProjectilePlayerHandler {
     private void triggerExplosion(Projectile projectile, Terrain terrain, List<Player> characters) {
         projectile.destroyProjectile();
         
-        // Đục hố địa hình
-        terrain.destroyTerrain(projectile.getPosition().x, projectile.getPosition().y, projectile.getExplosionRadius());
+        float impactX = projectile.getPosition().x;
+        float impactY = projectile.getPosition().y;
 
-        // Gây sát thương AOE lan ra các nhân vật lân cận
+        // Đục hố địa hình
+        terrain.destroyTerrain(impactX, impactY, projectile.getExplosionRadius());
+
+        // Gây sát thương AOE lan ra các nhân vật lân cận (tính từ tâm hitbox)
+        float blastRadius = projectile.getExplosionRadius() * 1.5f;
         for (Character c : characters) {
-            float distance = c.getPosition().dst(projectile.getPosition());
-            if (distance <= projectile.getExplosionRadius() * 1.5f) {
-                int damage = (int)(projectile.getDamage() * (1f - distance / (projectile.getExplosionRadius() * 1.5f)));
+            float centerX = c.getPosition().x + c.getBounds().width / 2f;
+            float centerY = c.getPosition().y + c.getBounds().height / 2f;
+            float distance = Vector2.dst(centerX, centerY, impactX, impactY);
+            if (distance <= blastRadius) {
+                int damage = (int)(projectile.getDamage() * (1f - distance / blastRadius));
                 c.takeDamage(Math.max(10, damage));
             }
         }

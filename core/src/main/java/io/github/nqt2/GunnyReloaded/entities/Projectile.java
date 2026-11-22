@@ -3,6 +3,7 @@ package io.github.nqt2.GunnyReloaded.entities;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import io.github.nqt2.GunnyReloaded.entities.base.Character;
 
 
 public class Projectile {
@@ -22,6 +23,8 @@ public class Projectile {
     // Trạng thái & Hiển thị
     private boolean isDestroyed = false;
     private float lifeTime = 7.0f;
+    private Character owner;
+    private float ignoreOwnerTime = 0.15f;
     private TextureRegion textureRegion; // Mượn ảnh từ AssetManager/Screen
 
     // Khai báo một biến tạm ở cấp độ Class (Field) để tái sử dụng, tránh tạo object mới mỗi frame
@@ -30,6 +33,7 @@ public class Projectile {
     // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion) {
         this.position = new Vector2(startX, startY);
+        this.oldPos.set(startX, startY);
         this.windForce = windForce;
 
         // Chuyển Góc + Lực bắn thành Vector Vận tốc ban đầu
@@ -61,6 +65,9 @@ public class Projectile {
         if(isDestroyed) return;
 
         lifeTime -= dt; 
+        if (ignoreOwnerTime > 0f) {
+            ignoreOwnerTime -= dt;
+        }
         if (lifeTime <= 0) {
             destroyProjectile(); // Biến mất do quá thời gian
             return;
@@ -120,6 +127,14 @@ public class Projectile {
     
     public void destroyProjectile(){
         isDestroyed = true;
+    }
+
+    public void setOwner(Character owner) {
+        this.owner = owner;
+    }
+
+    public boolean shouldIgnoreCharacter(Character character) {
+        return owner != null && ignoreOwnerTime > 0f && character == owner;
     }
 
     // Getters
