@@ -3,6 +3,7 @@ package io.github.nqt2.GunnyReloaded.world;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.Gdx;
 
@@ -48,11 +49,24 @@ public class Terrain {
         int px = (int)x;
         // Chuyển đổi hệ tọa độ Y nếu game tính gốc (0,0) ở góc dưới-trái
         int py = mapHeight - 1 - (int) y;
-
+        
         if (px < 0 || px >= mapWidth || py < 0 || py >= mapHeight) {
             return false;
         }
         return collisionMask[px][py];
+    }
+
+    public boolean isSolid(Rectangle bound){
+        int px = (int)bound.x, rightX = px + (int)bound.width +1, py = mapHeight - 1 - (int)bound.y;
+        if (rightX < 0 || px >= mapWidth || py < 0 || py >= mapHeight) {
+            return false;
+        }
+        for (; px<rightX; px++){
+            if (px<0) continue;
+            if (px >= mapWidth) return false;
+            if (collisionMask[px][py]) return true;
+        }
+        return false;
     }
 
     public void render(SpriteBatch batch) {
@@ -254,5 +268,9 @@ public class Terrain {
 
     public int getMapHeight(){
         return mapHeight;
+    }
+
+    public int getRielHeight(){
+        return mapHeight + 169;
     }
 }

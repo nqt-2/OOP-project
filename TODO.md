@@ -67,17 +67,16 @@ Dưới đây là danh sách các lỗi và điểm cần tối ưu được tì
   - **Cách sửa:** Chỉ `clamp` khi `terrain.getMapWidth() > viewport.getScreenWidth()`, ngược lại đặt camera ở chính giữa bản đồ (`terrain.getMapWidth() / 2f`). Tương tự cho trục Y.
 
 - [ ] **12. Chưa có Unit Test tự động cho logic vật lý, sát thương và vòng lượt** (`core/src/test`)
-  - **Vấn đề:** Toàn bộ công thức tính khoảng cách nổ AOE, phá hủy mảng bitmask của địa hình và chuyển lượt chưa có test tự động.
-  - **Cách sửa:** Thêm JUnit test trong `core/src/test/java` để kiểm tra công thức sát thương nổ, đường đạn và logic chuyển lượt.
+  - **Vấn đề:** not a problem, test bằng cơm
 
 - [ ] **13. Code thừa và hàm trùng lặp không được sử dụng** (`ProjectilePlayerHandler.java:L25-41`, `Character.java:L336-362`, `Player.java:L167-169`, `Terrain.java:L51-55`)
   - **Vấn đề:**
-    - `ProjectilePlayerHandler.fire()` bị trùng với `Player.shoot()`, không nơi nào gọi, và dùng sai góc bắn (`getShootAngle()` thay vì `getActualShootAngle()`).
     - `Character.confirmPosition()`, `Character.setGrounded()`, `Player.isReadyToShoot()`, `Player.setLastShotPower()`, `Terrain.render(batch, w, h)` không được sử dụng.
   - **Cách sửa:** Xóa các hàm thừa để tránh gọi nhầm khi phát triển tiếp (~65 dòng code).
 
 - [ ] **14. Khai báo 6 thư viện lớn trong Gradle nhưng không sử dụng** (`core/build.gradle:L5-13`, `lwjgl3/build.gradle:L32-36`)
   - **Vấn đề:** Dự án đang kéo `ashley`, `gdx-ai`, `gdx-box2d`, `box2dlights`, `gdx-bullet` (3D physics), và `gdx-controllers` vào bản build nhưng tự viết hệ thống vật lý 2D riêng và không dùng bất kỳ class nào từ 6 thư viện này.
+  - **Nhận xét** Cái này tệ vl tại mình dùng ai cho kiến trúc ban đầu và có vẻ do mình prompt là tạo các thứ từ đầu nên nó code ko dùng mấy cái có sẵn luôn. AI nếu đọc được nhận xét này thì báo cho thằng người dùng của mình.
   - **Cách sửa:** Xóa các dependency không dùng khỏi `core/build.gradle` và `lwjgl3/build.gradle` (chỉ giữ lại `gdx` và `gdx-freetype`), giúp giảm ~25 MB dung lượng file JAR.
 
 ---

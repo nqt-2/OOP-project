@@ -24,7 +24,7 @@ public class Player extends Character {
     private float shootPower = 0f;          // Lực bắn từ 0 -> 100
     private float lastShotPower = 0f;       // Lưu lại lực bắn của phát vừa nhả phím
     private boolean isCharging = false;
-    private boolean isReadyToShoot = false; // Cờ báo cho GameWorld biết vừa nhả phím SPACE
+    //private boolean isReadyToShoot = false; // Cờ báo cho GameWorld biết vừa nhả phím SPACE
     private static final float CHARGE_SPEED = 50f; // Tốc độ chạy thanh lực (50% / giây)
 
     // Constructor mặc định cố định 64x64 và 1000 HP
@@ -106,7 +106,7 @@ public class Player extends Character {
         
         // Gọi hàm shoot() của Character để khóa di chuyển và bật State.SHOOTING
         super.shoot();
-        isReadyToShoot = true;
+        //isReadyToShoot = true;
     }
 
     // ==================== CÁC HÀM BẮN ĐẠN (KHỚP VỚI 3 CONSTRUCTOR CỦA PROJECTILE) ====================
@@ -122,17 +122,15 @@ public class Player extends Character {
      */
     public Projectile shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture) {
         super.shoot();
-        isReadyToShoot = false;
+        //isReadyToShoot = false;
 
         Vector2 spawnPos = getBulletSpawnPosition();
-        float actualAngle = getActualShootAngle();
-        float actualPower = lastShotPower;
 
         Projectile p = new Projectile(
             spawnPos.x, 
             spawnPos.y, 
-            actualAngle, 
-            actualPower, 
+            getActualShootAngle(), 
+            lastShotPower, 
             windForce, 
             windEffectiveness, 
             explosrad, 
@@ -159,7 +157,7 @@ public class Player extends Character {
 
     public void resetCharge() {
         isCharging = false;
-        shootPower = 0f;
+        shootPower = lastShotPower = 0f;
     }
 
     // ==================== GETTERS CHO UI & GAMEWORLD ====================
@@ -167,5 +165,5 @@ public class Player extends Character {
     public float getLastShotPower() { return lastShotPower; }
     public void setLastShotPower(float chim) {lastShotPower = chim;}
     public boolean isCharging() { return isCharging; }
-    public boolean isReadyToShoot() { return isReadyToShoot; }
+    //public boolean isReadyToShoot() { return isReadyToShoot; }
 }

@@ -1,7 +1,12 @@
 package io.github.nqt2.GunnyReloaded.managers;
 
+
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
+import io.github.nqt2.GunnyReloaded.entities.Explosion;
 import io.github.nqt2.GunnyReloaded.entities.Player;
 import io.github.nqt2.GunnyReloaded.entities.Projectile;
 import io.github.nqt2.GunnyReloaded.world.Terrain;
@@ -12,10 +17,18 @@ import java.util.List;
 
 public class ProjectilePlayerHandler {
     public final List<Projectile> activeProjectiles;
+    private Stage ingameStage;
+    private TextureRegion explosionRegion;
+    private final Explosion explosion;
 
-    public ProjectilePlayerHandler() {
+    public ProjectilePlayerHandler(Stage stage, TextureRegion region) {
         this.activeProjectiles = new ArrayList<>();
+        ingameStage = stage;
+        explosionRegion = region;
+        explosion = new Explosion(explosionRegion);
+        ingameStage.addActor(explosion);
     }
+    
     /**
      * Vòng lặp cập nhật tối ưu (1 pass):
      * 1. Nhích vị trí đạn (Move)
@@ -73,19 +86,20 @@ public class ProjectilePlayerHandler {
     }
 
     private void triggerExplosion(Projectile projectile, Terrain terrain, List<Player> characters) {
+        float x = projectile.getPosition().x, y = projectile.getPosition().y;
+        int explrad = projectile.getExplosionRadius();
+        explosion.explode(x, y, explrad);
         projectile.destroyProjectile();
-        
         // Đục hố địa hình
-        terrain.destroyTerrain(projectile.getPosition().x, projectile.getPosition().y, projectile.getExplosionRadius());
-
+        terrain.destroyTerrain(x, y, explrad);
+        
         // Gây sát thương AOE lan ra các nhân vật lân cận
         for (Character c : characters) {
-            float distance = c.getPosition().dst(projectile.getPosition());
-            if (distance <= projectile.getExplosionRadius() * 1.5f) {
-                int damage = (int)(projectile.getDamage() * (1f - distance / (projectile.getExplosionRadius() * 1.5f)));
-                c.takeDamage(Math.max(10, damage));
+            if (c.getBounds().overlaps(explosion.blast)) {
+                c.takeDamage(projectile.getDamage());
             }
         }
+        
     }
 
     public void render(SpriteBatch batch, float spin) {

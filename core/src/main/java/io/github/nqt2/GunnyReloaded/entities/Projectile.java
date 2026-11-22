@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 
-public class Projectile {
+public class Projectile{
     // Vị trí & Động lực học
     private Vector2 position;
     private Vector2 velocity;
@@ -45,7 +45,6 @@ public class Projectile {
         damage = dmg;
 
         this.textureRegion = textureRegion;
-
     }
 
     // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'

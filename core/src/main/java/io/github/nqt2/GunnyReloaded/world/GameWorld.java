@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
 import io.github.nqt2.GunnyReloaded.entities.Player;
@@ -38,7 +39,7 @@ public class GameWorld {
     public static final float PLAYER_COUNT_FROM = 16f;
     public static final float DELAY = 1.36f;
 
-    private final Vector2 trackingProjOldPos = new Vector2();
+    private Stage ingameStage;
 
     public  GameWorld(String atlasPath){
         this(new TextureAtlas(atlasPath));
@@ -49,7 +50,9 @@ public class GameWorld {
     }
 
     public GameWorld(TextureAtlas atlas, int playerNumber){
-        terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
+        //terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
+        terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
+        ingameStage = new Stage();
 
         TextureAtlas tess;
         try{
@@ -67,18 +70,19 @@ public class GameWorld {
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
         for (int i=0; i<playerNumber; i++){
-            playerList.add(new Player(69 + i*400, 750, 69, 69, 500, tess));
+            playerList.add(new Player(69 + i*400, terrain.getMapHeight() - 36, 69, 69, 500, tess));
             pAlive[i] = true;
         }
         playerAliveLeft = playerNumber;
 
-        projectilePlayerHandler = new ProjectilePlayerHandler();
+        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("testRec"));
 
         playerTimer = PLAYER_COUNT_FROM;
         delayAfterShot = DELAY;
 
         windNow = 0f;
         player = (Player)playerList.get(currentPlayerIndex);
+        
     }
 
     public void update(float dt, Viewport viewport) {
@@ -101,10 +105,8 @@ public class GameWorld {
             viewport.getCamera().position.set(player.getPosition(), 0);
         } else if (!projectilePlayerHandler.isAllProjectilesDestroyed()) {
             //camera follow projectile after shot
-            trackingProjOldPos.set(projectilePlayerHandler.activeProjectiles.getFirst().getPosition());
-            viewport.getCamera().position.set(trackingProjOldPos, 0);
+            viewport.getCamera().position.set(projectilePlayerHandler.activeProjectiles.getFirst().getPosition(), 0);
         } else if ( delayAfterShot > 0f && pAlive[currentPlayerIndex]) {
-            viewport.getCamera().position.set(trackingProjOldPos, 0);
             delayAfterShot -= dt;
         } else {
             playerTimer = PLAYER_COUNT_FROM;
@@ -118,18 +120,20 @@ public class GameWorld {
         //end turn managing
 
         viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
-        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
+        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getRielHeight() - viewport.getScreenHeight()/2f);
         viewport.getCamera().update();
         
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
         if (player.getLastShotPower() != 0){
-            projectilePlayerHandler.activeProjectiles.add(player.shoot(windNow, 69, 360, bulletTextureRegion));
+            projectilePlayerHandler.activeProjectiles.add(player.shoot(windNow, 36, 360, bulletTextureRegion));
             playerTimer = -1;
         }
 
         // 2. Cập nhật toàn bộ đạn và check va chạm thông qua Manager
         projectilePlayerHandler.update(dt, terrain, playerList, gravity);
+        ingameStage.setViewport(viewport);
+        ingameStage.act(dt);
     }
 
     public void render(SpriteBatch batch, float screenWidth, float screenHeight){
@@ -141,6 +145,7 @@ public class GameWorld {
             else pla.render(batch);
         }
         projectilePlayerHandler.render(batch, 0.036f); //spin nen de? so' nho?
+        ingameStage.draw();
     }
 
     public void dispose(){

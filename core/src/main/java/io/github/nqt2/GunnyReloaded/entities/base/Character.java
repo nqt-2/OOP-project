@@ -35,7 +35,6 @@ public abstract class Character {
     protected Vector2 position;
     protected Vector2 velocity;
     protected Rectangle bounds;
-    
     // Các biến trạng thái bổ sung
     protected boolean isGrounded = true; 
     protected float rotationAngle = 0f;     // Góc nghiêng của thân theo địa hình
@@ -60,6 +59,7 @@ public abstract class Character {
         this.position = new Vector2(startX, startY);
         this.velocity = new Vector2(0, 0);
         this.bounds = new Rectangle(startX, startY, width, height);
+        Rectangle.tmp.set(bounds);
         
         idleAnim = new Animation<TextureRegion>(0.5f, atlas.findRegions("IDLEv1"));
         walkAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("WALKv1"));
@@ -102,7 +102,7 @@ public abstract class Character {
             velocity.y += gravity * dt;
 
             // Kiểm tra chạm đất
-            if (terrain.isSolid(position.x, position.y)) {
+            if (terrain.isSolid(bounds)) {
                 // Đẩy nhân vật lên khỏi bề mặt đất
                 while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
                     position.y += 1f;
@@ -112,7 +112,8 @@ public abstract class Character {
                 isGrounded = true;
             }
         } else {
-            if (!terrain.isSolid(position.x + velocity.x*dt, position.y - 1f)) {
+            Rectangle.tmp.setPosition(position.x + velocity.x*dt, position.y - 1);
+            if (!terrain.isSolid(Rectangle.tmp)) {
                 isGrounded = false;
             }
         }
@@ -233,7 +234,7 @@ public abstract class Character {
             pivot = -1;
         } else if (speed > 0) {
             isFacingRight = true;
-            pivot = 1;
+            pivot = (int)bounds.width;
         }
 
         // RULE [WALK]: Chỉ chuyển sang WALK khi isGrounded == true và có input di chuyển (còn Stamina)
@@ -291,12 +292,12 @@ public abstract class Character {
     public void takeDamage(int damage) {
         if (currentState == State.DEAD) return;
         
-        this.currentHp = Math.max(0, this.currentHp - damage);
+        this.currentHp = Math.max(-1, this.currentHp - damage);
         
         if (this.currentHp <= 0) {
             // RULE [DEAD]: Đã hết máu (HP <= 0) -> Ngừng di chuyển, phát animation chết
             this.velocity.set(0, 0);
-            setCurrentState(State.DEAD);
+            kill();
         } else {
             // RULE [HIT]: Bị trúng đạn -> Khóa input, chạy hiệu ứng giật lùi nhẹ ngược hướng mặt
             setCurrentState(State.HIT);
