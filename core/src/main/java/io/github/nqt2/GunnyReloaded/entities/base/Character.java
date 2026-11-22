@@ -131,8 +131,8 @@ public abstract class Character {
         
         updateStateTransitions();
 
-        // Reset vận tốc ngang sau mỗi frame (trừ khi đang trong hiệu ứng giật lùi của HIT)
-        if (currentState != State.HIT && currentState != State.FALLING) {
+        // Reset vận tốc ngang sau mỗi frame (trừ khi HIT va` FALLING)
+        if (isGrounded) {
             velocity.x = 0;
         }
     }

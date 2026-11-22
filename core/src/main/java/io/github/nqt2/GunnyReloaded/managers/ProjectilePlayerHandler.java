@@ -1,8 +1,6 @@
 package io.github.nqt2.GunnyReloaded.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.entities.Player;
 import io.github.nqt2.GunnyReloaded.entities.Projectile;
@@ -13,33 +11,11 @@ import java.util.Iterator;
 import java.util.List;
 
 public class ProjectilePlayerHandler {
-    private final List<Projectile> activeProjectiles;
+    public final List<Projectile> activeProjectiles;
 
     public ProjectilePlayerHandler() {
         this.activeProjectiles = new ArrayList<>();
     }
-    /**
-     * Kích hoạt hành động bắn đạn từ Player
-     */
-
-    public void fire(Player player, float power, float windForce, float windeff, int exploseRadius, int dmg,  TextureRegion bulletTexture) {
-        if (player == null) return;
-
-        // Tính toán vị trí nòng súng xuất phát (ở giữa Hitbox của Player)
-        float spawnX = player.getPosition().x + player.getBounds().width / 2f;
-        float spawnY = player.getPosition().y + player.getBounds().height / 2f;
-
-        float shootAngle = player.getShootAngle();
-        //
-        float hitBoxRadius = (float)Math.sqrt(player.getBounds().width*player.getBounds().width + player.getBounds().height*player.getBounds().height)/2;
-        spawnX += hitBoxRadius*(float)Math.cos(Math.toRadians(shootAngle));
-        spawnY += hitBoxRadius*(float)Math.sin(Math.toRadians(shootAngle));
-
-        // Tạo viên đạn mới và đưa vào danh sách active
-        Projectile projectile = new Projectile(spawnX, spawnY, shootAngle, power, windForce, windeff, exploseRadius, dmg, bulletTexture);
-        activeProjectiles.add(projectile);
-    }
-
     /**
      * Vòng lặp cập nhật tối ưu (1 pass):
      * 1. Nhích vị trí đạn (Move)
@@ -127,7 +103,5 @@ public class ProjectilePlayerHandler {
     public boolean isAllProjectilesDestroyed() {
         return activeProjectiles.isEmpty();
     }
-    public List<Projectile> getActiveProjectiles() {
-        return activeProjectiles;
-    }
+    
 }
