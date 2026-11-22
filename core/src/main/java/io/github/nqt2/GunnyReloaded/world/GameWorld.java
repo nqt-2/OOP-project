@@ -29,14 +29,14 @@ public class GameWorld {
     private float windNow;
 
     private float playerTimer;
-    private float delayAfterShot;
+    private float botTimer;
     private int playerAliveLeft;
     private int currentPlayerIndex = 0;
     private boolean pAlive[];
     
 
-    public static final float PLAYER_COUNT_FROM = 16f;
-    public static final float DELAY = 1.36f;
+    public static final float PCountFrom = 16f;
+    private static final float BotCountFrom = 16f;
 
     public  GameWorld(String atlasPath){
         this(new TextureAtlas(atlasPath));
@@ -72,8 +72,8 @@ public class GameWorld {
 
         projectilePlayerHandler = new ProjectilePlayerHandler();
 
-        playerTimer = PLAYER_COUNT_FROM;
-        delayAfterShot = DELAY;
+        playerTimer = PCountFrom;
+        botTimer = BotCountFrom;
 
         windNow = 0f;
         player = (Player)playerList.get(currentPlayerIndex);
@@ -81,6 +81,12 @@ public class GameWorld {
 
     public void update(float dt, Viewport viewport) {
         if (endGame()) return;
+
+        //camera đi theo player
+        viewport.getCamera().position.set(player.getPosition(), 0);
+        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
+        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
+        viewport.getCamera().update();
 
         //windNow = MathUtils.random(-6.9f, 6.9f);
 
@@ -95,16 +101,9 @@ public class GameWorld {
         if (playerTimer > 0 && pAlive[currentPlayerIndex]){
             player.handleInput(dt, true, terrain);
             playerTimer -= dt;
-            //camera follow player
-            viewport.getCamera().position.set(player.getPosition(), 0);
-        } else if (!projectilePlayerHandler.isAllProjectilesDestroyed()) {
-            //camera follow projectile after shot
-            viewport.getCamera().position.set(projectilePlayerHandler.activeProjectiles.getFirst().getPosition(), 0);
-        } else if ( delayAfterShot > 0f) {
-            delayAfterShot -= dt;
-        } else {
-            playerTimer = PLAYER_COUNT_FROM;
-            delayAfterShot = DELAY;
+        }
+        else if (projectilePlayerHandler.isAllProjectilesDestroyed()) {
+            playerTimer = PCountFrom;
             player.resetCharge();
             player.refillStamina();
             if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
@@ -112,11 +111,6 @@ public class GameWorld {
             player = playerList.get(currentPlayerIndex);
         }
         //end turn managing
-
-        viewport.getCamera().position.x = MathUtils.clamp(viewport.getCamera().position.x, viewport.getScreenWidth()/2f, terrain.getMapWidth() - viewport.getScreenWidth()/2f);
-        viewport.getCamera().position.y = MathUtils.clamp(viewport.getCamera().position.y, viewport.getScreenHeight()/2f, terrain.getMapHeight() - viewport.getScreenHeight()/2f);
-        viewport.getCamera().update();
-
         
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
@@ -157,8 +151,8 @@ public class GameWorld {
         return playerTimer;
     }
 
-    public float getdelayAfterShot(){
-        return delayAfterShot;
+    public float getBotTimer(){
+        return botTimer;
     }
 
     public int getCurrentPlayerIndex(){
