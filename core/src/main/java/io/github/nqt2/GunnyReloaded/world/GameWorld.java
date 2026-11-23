@@ -51,12 +51,12 @@ public class GameWorld {
 
     public GameWorld(TextureAtlas atlas, int playerNumber){
         //terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
-        terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
+        terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
         ingameStage = new Stage();
 
         TextureAtlas tess;
         try{
-            tess = new TextureAtlas("Player_Texture/playerAtlas.atlas");
+            tess = new TextureAtlas("Player_Texture/playerAtlasv2.atlas");
         } catch (Exception e){
             Gdx.app.log("gameworld line 54", "ngu");
             tess = null;
@@ -64,18 +64,18 @@ public class GameWorld {
         //player = new Player(1269, 500, 69, 69, 1000, tess);
         bigAtlas = atlas;
         
-        bulletTextureRegion = new TextureRegion(bigAtlas.findRegion("projectile-rock"));
-        AngleIndicator = new TextureRegion(bigAtlas.findRegion("AngleIndicator"));
+        bulletTextureRegion = bigAtlas.findRegion("projectile-rock");
+        AngleIndicator = bigAtlas.findRegion("AngleIndicator");
 
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
         for (int i=0; i<playerNumber; i++){
-            playerList.add(new Player(69 + i*400, terrain.getMapHeight() - 36, 69, 69, 500, tess));
+            playerList.add(new Player(69 + i*400, terrain.getMapHeight() - 36, 64, 64, 500, tess));
             pAlive[i] = true;
         }
         playerAliveLeft = playerNumber;
 
-        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("testRec"));
+        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("Blastv1"));
 
         playerTimer = PLAYER_COUNT_FROM;
         delayAfterShot = DELAY;
@@ -91,7 +91,7 @@ public class GameWorld {
         //windNow = MathUtils.random(-MAX_WIND, MAX_WIND);
 
         //turn managing
-        if (player.getCurrentState().toString() == "DEAD" && pAlive[currentPlayerIndex]){
+        if (player.getCurrentState() == Character.State.DEAD && pAlive[currentPlayerIndex]){
             player.kill();
             playerAliveLeft--;
             pAlive[currentPlayerIndex] = false;
@@ -150,7 +150,8 @@ public class GameWorld {
 
     public void dispose(){
         terrain.dispose();
-        bigAtlas.dispose();        
+        bigAtlas.dispose();
+        player.dispose();
     }
 
     public ProjectilePlayerHandler getProjectilePlayerHandler() {
@@ -170,7 +171,13 @@ public class GameWorld {
     }
 
     public int getCurrentPlayerIndex(){
-        return currentPlayerIndex;
+        return currentPlayerIndex+1;
+    }
+    public int getLastStandIndex(){
+        for (int i=0; i<playerList.size(); i++){
+            if (pAlive[i]) return i+1;
+        }
+        return -1;
     }
 
     public int playerLeft(){

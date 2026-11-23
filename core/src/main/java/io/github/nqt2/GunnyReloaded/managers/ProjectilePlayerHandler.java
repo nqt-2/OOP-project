@@ -88,7 +88,7 @@ public class ProjectilePlayerHandler {
     private void triggerExplosion(Projectile projectile, Terrain terrain, List<Player> characters) {
         float x = projectile.getPosition().x, y = projectile.getPosition().y;
         int explrad = projectile.getExplosionRadius();
-        explosion.explode(x, y, explrad);
+        explosion.explode(x, y, Math.max(explrad, 0.36f));
         projectile.destroyProjectile();
         // Đục hố địa hình
         terrain.destroyTerrain(x, y, explrad);

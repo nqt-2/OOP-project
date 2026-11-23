@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -44,7 +45,7 @@ public class GameScreen extends ScreenAdapter {
     private TextureAtlas bigAtlas;
 
     private UiComponent chargeBar;
-    private UiComponent endGame;
+    private Label endGame;
     private UiComponent staminaBar;
     private UiComponent healthBar;
     
@@ -93,8 +94,8 @@ public class GameScreen extends ScreenAdapter {
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
 
-        endGame = new UiComponent(0,0, 1069, 690,bigAtlas.findRegion("Gameover"));
-        uiStage.addActor(endGame);
+        parameter.size = 136;
+        endGame = new Label("Time: null", new LabelStyle(generator.generateFont(parameter), Color.PINK));
         endGame.setVisible(false);
 
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
@@ -106,14 +107,16 @@ public class GameScreen extends ScreenAdapter {
         staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("testRec"));
         uiStage.addActor(staminaBar);
 
-        table.add(timeLabel).top().right().width(250).height(36);
-        table.add(backButton).top().width(50).height(50);
+        table.add(playerLeft).expandX().top().right().spaceRight(5);
+        table.add(timeLabel).top().right().spaceRight(5);
+        table.add(backButton).top().width(50).height(50).spaceRight(5);
         table.add(returnButton).top().right().width(50).height(50);
         //table.getCell(timeLabel).right();
         table.row();
-        table.add(playerLeft).expand().top().right().width(250).height(36);
+        table.add(endGame).expand().center().colspan(table.getColumns());
+        
         table.setDebug(true);
-        //table.
+        generator.dispose();
     }
 
     @Override 
@@ -134,7 +137,7 @@ public class GameScreen extends ScreenAdapter {
 
         gameWorld.update(delta, viewport);
         uiStage.act(delta);
-        endGame.alignCenter(screenW, screenH, screenW/9, screenH/7);
+        
                     
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
@@ -155,7 +158,10 @@ public class GameScreen extends ScreenAdapter {
         healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
         staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
         } else {
-            if (!endGame.isVisible()) endGame.setVisible(true);
+            if (!endGame.isVisible()){
+                endGame.setVisible(true);
+                endGame.setText("PLAYER " + gameWorld.getLastStandIndex() + " WIN");
+            }
             timeLabel.setText("END!");
         }
         playerLeft.setText("Player Left: " + gameWorld.playerLeft());
@@ -169,7 +175,7 @@ public class GameScreen extends ScreenAdapter {
         backButtonSkin.dispose();
         gameWorld.dispose();
         font.dispose();
-        if (bigAtlas != null) bigAtlas.dispose();
+        //if (bigAtlas != null) bigAtlas.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 

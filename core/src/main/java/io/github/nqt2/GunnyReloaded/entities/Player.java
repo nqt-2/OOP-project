@@ -141,20 +141,6 @@ public class Player extends Character {
         return p;
     }
 
-    // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
-    public Vector2 getBulletSpawnPosition() {
-        Vector2 sp = new Vector2(
-            position.x + PLAYER_WIDTH / 2f,
-            position.y + PLAYER_HEIGHT / 2f
-        );
-        float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
-        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(getActualShootAngle()));
-        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(getActualShootAngle()));
-
-        return sp;
-
-    }
-
     public void resetCharge() {
         isCharging = false;
         shootPower = lastShotPower = 0f;

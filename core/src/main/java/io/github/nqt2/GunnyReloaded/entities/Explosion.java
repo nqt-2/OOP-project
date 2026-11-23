@@ -41,6 +41,6 @@ public class Explosion extends Actor{
                 Actions.parallel(Actions.scaleTo(1.25f, 1.25f, 0.22f), Actions.fadeOut(0.22f)),
                 Actions.hide()
             ));
-        blast.setCenter(x, y);
+        blast.set(x, y, rad*2, rad*2);
     }
 }

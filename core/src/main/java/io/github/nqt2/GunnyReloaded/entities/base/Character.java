@@ -24,7 +24,7 @@ public abstract class Character {
 
     // Thời gian chạy Animation mặc định (có thể tùy chỉnh theo bộ Sprite của bạn)
     protected static final float SHOOT_ANIM_DURATION = 0.5f;
-    protected static final float HIT_ANIM_DURATION = 0.4f;
+    protected static final float HIT_ANIM_DURATION = 0.69f;
     protected static final float HIT_KNOCKBACK_SPEED = 40f; // Tốc độ giật lùi nhẹ khi trúng đạn
     protected static final float MAX_CLIMB = 12f;
     // Hằng số vật lý cơ bản
@@ -52,20 +52,22 @@ public abstract class Character {
     protected Animation<TextureRegion> hitAnim;
     protected TextureAtlas allAnim;
     protected TextureRegion curFrame;
+    public final float ACTUAL_WIDTH_RATIO = 13/32f, ACTUAL_HEIGHT_RATIO = 28/32f;
+
 
     public Character(float startX, float startY, float width, float height, int maxHp, float maxStamina, TextureAtlas atlas) {
         if (atlas == null) throw new NullPointerException("[Character line 59] ngu, atlas null");
 
         this.position = new Vector2(startX, startY);
         this.velocity = new Vector2(0, 0);
-        this.bounds = new Rectangle(startX, startY, width, height);
+        this.bounds = new Rectangle(startX, startY, width*ACTUAL_WIDTH_RATIO, height*ACTUAL_HEIGHT_RATIO);
         Rectangle.tmp.set(bounds);
         
-        idleAnim = new Animation<TextureRegion>(0.5f, atlas.findRegions("IDLEv1"));
-        walkAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("WALKv1"));
-        fallAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("FALLINGv1"));
-        shootAnim = new Animation<TextureRegion>(0.1f, atlas.findRegions("SHOOTINGv1"));
-        hitAnim = new Animation<TextureRegion>(0.1f, atlas.findRegions("HITv1"));
+        idleAnim = new Animation<TextureRegion>(0.36f, atlas.findRegions("IDLEv2"));
+        walkAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
+        fallAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
+        shootAnim = new Animation<TextureRegion>(0.125f, atlas.findRegions("SHOOTINGv2"));
+        hitAnim = new Animation<TextureRegion>(6.9f/4, atlas.findRegions("HITv2"));
         allAnim = atlas;
 
         this.maxHp = maxHp;
@@ -74,6 +76,7 @@ public abstract class Character {
         currentStamina = maxStamina;
         this.currentState = State.IDLE;
         curFrame = idleAnim.getKeyFrame(stateTime, true);
+        
     }
 
     public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
@@ -183,15 +186,27 @@ public abstract class Character {
             default:              
         }
     }
+
+    // Hàm tiện ích: Lấy tọa độ điểm xuất phát của viên đạn (ở giữa tâm nhân vật 64x64)
+    public Vector2 getBulletSpawnPosition() {
+        Vector2 sp = new Vector2();
+        bounds.getCenter(sp);
+        float hitBoxRadius = (float)Math.sqrt(bounds.width*bounds.width + bounds.height*bounds.height)/2;
+        sp.x += hitBoxRadius*(float)Math.cos(Math.toRadians(getActualShootAngle()));
+        sp.y += hitBoxRadius*(float)Math.sin(Math.toRadians(getActualShootAngle()));
+
+        return sp;
+
+    }
     
     public void render(SpriteBatch batch, TextureRegion angle) {
         render(batch);
 
         batch.draw(
             angle,
-            position.x + bounds.width/2f, position.y + bounds.height/2f, //x, y: giua~ player
+            getBulletSpawnPosition().x, getBulletSpawnPosition().y, //x, y: giua~ player
             0, 5,//tam xoay giua~ day' hcn
-            21860/153, 10, //ti? le. kich' co~ anh?
+            9540/101f, 10, //ti? le. kich' co~ anh?
             1f, 1f,//ko co gian~, ko lat.
             getActualShootAngle()
         );
@@ -202,9 +217,9 @@ public abstract class Character {
 
         batch.draw(
             curFrame,
-            position.x, position.y,
+            position.x - scaleX*bounds.width, position.y,
             bounds.width / 2f, 0f, // Origin X, Y (Giữa chân)
-            bounds.width, bounds.height,
+            bounds.width/ACTUAL_WIDTH_RATIO, bounds.height/ACTUAL_HEIGHT_RATIO,
             scaleX, 1f,            // Lật ảnh an toàn qua scaleX
             rotationAngle
         );
@@ -393,6 +408,6 @@ public abstract class Character {
     public void kill(){
         currentState = State.DEAD;
         currentHp = -36;
-        curFrame = allAnim.findRegion("DEADv1");
+        curFrame = allAnim.findRegion("DEADv2");
     }
 }

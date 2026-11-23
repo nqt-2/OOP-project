@@ -57,7 +57,7 @@ public class Terrain {
     }
 
     public boolean isSolid(Rectangle bound){
-        int px = (int)bound.x, rightX = px + (int)bound.width +1, py = mapHeight - 1 - (int)bound.y;
+        int px = (int)bound.x, rightX = px + (int)bound.width + 1, py = mapHeight - 1 - (int)bound.y;
         if (rightX < 0 || px >= mapWidth || py < 0 || py >= mapHeight) {
             return false;
         }
