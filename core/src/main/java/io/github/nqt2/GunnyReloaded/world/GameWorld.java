@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
 import io.github.nqt2.GunnyReloaded.entities.Player;
+import io.github.nqt2.GunnyReloaded.entities.Weapon;
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.managers.ProjectilePlayerHandler;
 import java.util.ArrayList;
@@ -22,7 +23,9 @@ public class GameWorld {
     private Player player;
     private TextureAtlas bigAtlas;
     private List<Player> playerList;
+    private List<Weapon> weaponList;
     private TextureRegion bulletTextureRegion;
+    private TextureRegion rocketTextureRegion;
     private TextureRegion AngleIndicator;
 
     private ProjectilePlayerHandler projectilePlayerHandler;
@@ -65,12 +68,20 @@ public class GameWorld {
         bigAtlas = atlas;
         
         bulletTextureRegion = bigAtlas.findRegion("projectile-rock");
+        rocketTextureRegion = bigAtlas.findRegion("projectile-greenrocket");
         AngleIndicator = bigAtlas.findRegion("AngleIndicator");
+
+        weaponList = new ArrayList<>();
+        weaponList.add(new Weapon("Rock", 1, 1.0f, 360, 69, 969f, bulletTextureRegion));
+        weaponList.add(new Weapon("Rocket", 1, 0.3f, 450, 50, 1250f, rocketTextureRegion));
+        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 160, 40, 900f, bulletTextureRegion));
 
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
         for (int i=0; i<playerNumber; i++){
-            playerList.add(new Player(69 + i*400, terrain.getMapHeight() - 36, 64, 64, 500, tess));
+            Player p = new Player(69 + i*400, terrain.getMapHeight() - 36, 64, 64, 500, tess);
+            p.setWeapon(weaponList.get(0));
+            playerList.add(p);
             pAlive[i] = true;
         }
         playerAliveLeft = playerNumber;
@@ -99,7 +110,7 @@ public class GameWorld {
         }
 
         if (playerTimer > 0 && pAlive[currentPlayerIndex]){
-            player.handleInput(dt, true, terrain);
+            player.handleInput(dt, true, terrain, weaponList);
             playerTimer -= dt;
             //camera follow player
             viewport.getCamera().position.set(player.getPosition(), 0);
@@ -126,7 +137,7 @@ public class GameWorld {
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
         if (player.getLastShotPower() != 0){
-            projectilePlayerHandler.activeProjectiles.add(player.shoot(windNow, 36, 360, bulletTextureRegion));
+            projectilePlayerHandler.activeProjectiles.addAll(player.shoot(windNow));
             playerTimer = -1;
         }
 
@@ -160,6 +171,10 @@ public class GameWorld {
 
     public Player getPlayer(){
         return player;
+    }
+
+    public List<Weapon> getWeaponList() {
+        return weaponList;
     }
 
     public float getTimerPlayer(){

@@ -1,9 +1,11 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import java.util.Collections;
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
@@ -26,6 +28,9 @@ public class Player extends Character {
     private boolean isCharging = false;
     //private boolean isReadyToShoot = false; // Cờ báo cho GameWorld biết vừa nhả phím SPACE
     private static final float CHARGE_SPEED = 50f; // Tốc độ chạy thanh lực (50% / giây)
+
+    // Vũ khí đang trang bị
+    private Weapon currentWeapon;
 
     // Constructor mặc định cố định 64x64 và 1000 HP
     public Player(float x, float y, String atlasPath) {
@@ -51,7 +56,7 @@ public class Player extends Character {
         super.update(dt, gravity, t);
     }
 
-    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn, Terrain terrain) {
+    public void handleInput(float dt, int left, int right, int up, int down, boolean inTurn, Terrain terrain, List<Weapon> weaponList) {
         // RULE: Nếu đang FALLING, SHOOTING, HIT hoặc DEAD thì khóa toàn bộ phím điều khiển
         if (isInputLocked()) {
             isCharging = false;
@@ -59,13 +64,13 @@ public class Player extends Character {
             return;
         }
 
-        // 1. Xử lý nhấn giữ phím SPACE để gồng lực bắn
+        // 1. Xử lý nhấn giữ phím SPACE để gồng lực bắn (0f -> 100f)
         if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && inTurn) {
             isCharging = true;
-                        
+
             // Tăng lực bắn mượt theo dt (tối đa 100)
-            shootPower = MathUtils.clamp(shootPower + (CHARGE_SPEED * dt) * 9.69f, 0f, 969f);
-            return; // Đang giữ SPACE thì khóa di chuyển Trái/Phải và khóa chỉnh góc
+            shootPower = MathUtils.clamp(shootPower + CHARGE_SPEED * dt, 0f, 100f);
+            return; // Đang giữ SPACE thì khóa di chuyển, chỉnh góc và đổi vũ khí
         } 
         // Khi người chơi vừa nhả phím SPACE ra
         else if (isCharging) {
@@ -73,7 +78,17 @@ public class Player extends Character {
             return;
         }
 
-        // 2. Xử lý di chuyển Trái / Phải (Chỉ chạy khi không giữ SPACE)
+        // 2. Xử lý đổi vũ khí bằng phím số 1..9 (chỉ khi đang trong lượt và không gồng lực)
+        if (inTurn && weaponList != null && !weaponList.isEmpty()) {
+            for (int i = 0; i < Math.min(weaponList.size(), 9); i++) {
+                if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)) {
+                    setWeapon(weaponList.get(i));
+                    break;
+                }
+            }
+        }
+
+        // 3. Xử lý di chuyển Trái / Phải (Chỉ chạy khi không giữ SPACE)
         float speed = 0f;
         if (Gdx.input.isKeyPressed(left) && inTurn) {
             speed -= moveSpeed;
@@ -94,8 +109,8 @@ public class Player extends Character {
         }
     }
 
-    public void handleInput(float dt, boolean inTurn, Terrain terrain){
-        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn, terrain);
+    public void handleInput(float dt, boolean inTurn, Terrain terrain, List<Weapon> weaponList){
+        handleInput(dt, Input.Keys.A, Input.Keys.D, Input.Keys.W, Input.Keys.S, inTurn, terrain, weaponList);
     }
 
     // Thực hiện nhả đạn và chuyển sang trạng thái SHOOTING
@@ -109,36 +124,22 @@ public class Player extends Character {
         //isReadyToShoot = true;
     }
 
-    // ==================== CÁC HÀM BẮN ĐẠN (KHỚP VỚI 3 CONSTRUCTOR CỦA PROJECTILE) ====================
-    /**
-     * 2. Bắn đạn với bán kính nổ (explosrad) và sát thương (dmg) tùy chỉnh
-     */
-    public Projectile shoot(float windForce, int explosrad, int dmg, TextureRegion bulletTexture) {
-        return shoot(windForce, 1, explosrad, dmg, bulletTexture);
-    }
-
-    /**
-     * 3. Bắn đạn tùy chỉnh đầy đủ: hệ số ăn gió (windEffectiveness), bán kính nổ (explosrad), sát thương (dmg)
-     */
-    public Projectile shoot(float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion bulletTexture) {
+    // ==================== HÀM BẮN ĐẠN QUA WEAPON ====================
+    public List<Projectile> shoot(float windForce) {
         super.shoot();
-        //isReadyToShoot = false;
+
+        if (currentWeapon == null) {
+            lastShotPower = 0f;
+            return Collections.emptyList();
+        }
 
         Vector2 spawnPos = getBulletSpawnPosition();
+        float actualAngle = getActualShootAngle();
+        float chargeRatio = lastShotPower / 100f;
 
-        Projectile p = new Projectile(
-            spawnPos.x, 
-            spawnPos.y, 
-            getActualShootAngle(), 
-            lastShotPower, 
-            windForce, 
-            windEffectiveness, 
-            explosrad, 
-            dmg, 
-            bulletTexture
-        );
-        lastShotPower = 0;
-        return p;
+        List<Projectile> projectiles = currentWeapon.fire(spawnPos, actualAngle, chargeRatio, windForce);
+        lastShotPower = 0f;
+        return projectiles;
     }
 
     public void resetCharge() {
@@ -147,6 +148,8 @@ public class Player extends Character {
     }
 
     // ==================== GETTERS CHO UI & GAMEWORLD ====================
+    public Weapon getCurrentWeapon() { return currentWeapon; }
+    public void setWeapon(Weapon weapon) { this.currentWeapon = weapon; }
     public float getShootPower() { return shootPower; }
     public float getLastShotPower() { return lastShotPower; }
     public void setLastShotPower(float chim) {lastShotPower = chim;}

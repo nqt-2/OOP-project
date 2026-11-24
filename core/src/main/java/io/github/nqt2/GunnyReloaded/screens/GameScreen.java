@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import io.github.nqt2.GunnyReloaded.Main;
+import io.github.nqt2.GunnyReloaded.entities.Weapon;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -40,6 +41,7 @@ public class GameScreen extends ScreenAdapter {
 
     private Label timeLabel;
     private Label playerLeft;
+    private Label weaponLabel;
     private BitmapFont font;
     
     private TextureAtlas bigAtlas;
@@ -90,6 +92,7 @@ public class GameScreen extends ScreenAdapter {
         timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
         timeLabel.setFontScale(1);
         playerLeft = new Label("Player left: ", new LabelStyle(font, Color.BLACK));
+        weaponLabel = new Label("Weapon: ", new LabelStyle(font, Color.BLACK));
 
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
@@ -112,6 +115,8 @@ public class GameScreen extends ScreenAdapter {
         table.add(backButton).top().width(50).height(50).spaceRight(5);
         table.add(returnButton).top().right().width(50).height(50);
         //table.getCell(timeLabel).right();
+        table.row();
+        table.add(weaponLabel).top().right().colspan(table.getColumns()).padRight(10);
         table.row();
         table.add(endGame).expand().center().colspan(table.getColumns());
         
@@ -154,9 +159,12 @@ public class GameScreen extends ScreenAdapter {
         if (!gameWorld.endGame()){
             timeLabel.setText("Player " + gameWorld.getCurrentPlayerIndex() + "'s Turn: " + Math.max(0, (int)gameWorld.getTimerPlayer()) + "s");
 
-        chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/969*screenW*0.69f);
-        healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
-        staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
+            Weapon currentWeapon = gameWorld.getPlayer().getCurrentWeapon();
+            weaponLabel.setText("Weapon: " + (currentWeapon != null ? currentWeapon.getName() : "None"));
+
+            chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/100f*screenW*0.69f);
+            healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
+            staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
         } else {
             if (!endGame.isVisible()){
                 endGame.setVisible(true);
