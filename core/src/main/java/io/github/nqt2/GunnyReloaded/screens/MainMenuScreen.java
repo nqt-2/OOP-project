@@ -8,9 +8,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 
@@ -25,8 +25,8 @@ public class MainMenuScreen extends ScreenAdapter{
     private final Main game;
     private Texture backgroundTexture;
     private Texture menuScreenBackground;
+    private Texture playButtonTexture;
     private StretchViewport viewport;
-    private Skin playButtonSkin;
     private Stage stage;
 
 
@@ -36,7 +36,8 @@ public class MainMenuScreen extends ScreenAdapter{
         backgroundTexture = createBlurredTexture("Terrain_Texture/2 Background/Day/Background.png", 2);
         menuScreenBackground = new Texture("Game_Texture/GAME_TITLE.png");
         menuScreenBackground.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkin.json"));
+        playButtonTexture = new Texture("Game_Texture/PLAY.png");
+        playButtonTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         stage = new Stage(viewport);
 
         Table table = new Table();
@@ -44,8 +45,15 @@ public class MainMenuScreen extends ScreenAdapter{
 
         stage.addActor(table);
 
-        Button playButton = new Button(playButtonSkin);
-        table.add(playButton).expand().center().width(30).height(13);
+        TextureRegionDrawable playDrawable = new TextureRegionDrawable(playButtonTexture);
+        Button.ButtonStyle playStyle = new Button.ButtonStyle();
+        playStyle.up = playDrawable;
+        playStyle.down = playDrawable.tint(Color.LIGHT_GRAY);
+
+        Button playButton = new Button(playStyle);
+        float playBtnWidth = 42f;
+        float playBtnHeight = playBtnWidth * playButtonTexture.getHeight() / playButtonTexture.getWidth();
+        table.add(playButton).expand().bottom().padBottom(7f).width(playBtnWidth).height(playBtnHeight);
 
         playButton.addListener(new ChangeListener() {
             @Override 
@@ -67,10 +75,10 @@ public class MainMenuScreen extends ScreenAdapter{
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
-        float titleWidth = viewport.getWorldWidth() * 0.78f;
+        float titleWidth = viewport.getWorldWidth() * 0.90f;
         float titleHeight = titleWidth * menuScreenBackground.getHeight() / menuScreenBackground.getWidth();
         float titleX = (viewport.getWorldWidth() - titleWidth) / 2f;
-        float titleY = viewport.getWorldHeight() - titleHeight;
+        float titleY = viewport.getWorldHeight() - titleHeight + 8f;
 
         game.getbatch().begin();
         game.getbatch().draw(backgroundTexture, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
@@ -86,8 +94,8 @@ public class MainMenuScreen extends ScreenAdapter{
     public void dispose(){
         backgroundTexture.dispose();
         menuScreenBackground.dispose();
+        playButtonTexture.dispose();
         stage.dispose();
-        playButtonSkin.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
     }
 
