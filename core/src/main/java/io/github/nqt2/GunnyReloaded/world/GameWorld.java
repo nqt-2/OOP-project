@@ -32,7 +32,9 @@ public class GameWorld {
 
     private float gravity = -980f;
     private float windNow;
-    public static float MAX_WIND = 6.9f;
+    public static final float MAX_WIND = 5.0f;
+    public static final float MAX_WIND_STEP = 2.0f;
+    public static final float WIND_SCALE = 50f;
 
     private float playerTimer;
     private float delayAfterShot;
@@ -91,7 +93,7 @@ public class GameWorld {
         playerTimer = PLAYER_COUNT_FROM;
         delayAfterShot = DELAY;
 
-        windNow = 0f;
+        windNow = roundWind(MathUtils.random(-MAX_WIND, MAX_WIND));
         player = (Player)playerList.get(currentPlayerIndex);
         
     }
@@ -127,6 +129,9 @@ public class GameWorld {
             if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
             else currentPlayerIndex = 0;            
             player = playerList.get(currentPlayerIndex);
+            if (pAlive[currentPlayerIndex]) {
+                updateWindForNextTurn();
+            }
         }
         //end turn managing
 
@@ -137,7 +142,7 @@ public class GameWorld {
         for (Player player : playerList) {player.update(dt, gravity, terrain);}
 
         if (player.getLastShotPower() != 0){
-            projectilePlayerHandler.activeProjectiles.addAll(player.shoot(windNow));
+            projectilePlayerHandler.activeProjectiles.addAll(player.shoot(windNow * WIND_SCALE));
             playerTimer = -1;
         }
 
@@ -171,6 +176,19 @@ public class GameWorld {
 
     public Player getPlayer(){
         return player;
+    }
+
+    private float roundWind(float value) {
+        return Math.round(value * 10f) / 10f;
+    }
+
+    private void updateWindForNextTurn() {
+        float delta = MathUtils.random(-MAX_WIND_STEP, MAX_WIND_STEP);
+        windNow = roundWind(MathUtils.clamp(windNow + delta, -MAX_WIND, MAX_WIND));
+    }
+
+    public float getWindNow() {
+        return windNow;
     }
 
     public List<Weapon> getWeaponList() {
