@@ -3,6 +3,7 @@ package io.github.nqt2.GunnyReloaded.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -22,6 +23,7 @@ public class MainMenuScreen extends ScreenAdapter{
     //attributes gom: nhung thu can dung trong screen va nhung thu can dc dispose
 
     private final Main game;
+    private Texture backgroundTexture;
     private Texture menuScreenBackground;
     private StretchViewport viewport;
     private Skin playButtonSkin;
@@ -31,7 +33,9 @@ public class MainMenuScreen extends ScreenAdapter{
     public MainMenuScreen(Main game1){
         this.game = game1;
         viewport = new StretchViewport(108, 72);
-        menuScreenBackground = new Texture("Game_Texture\\demomenu_removebg.png");
+        backgroundTexture = createBlurredTexture("Terrain_Texture/2 Background/Day/Background.png", 2);
+        menuScreenBackground = new Texture("Game_Texture/GAME_TITLE.png");
+        menuScreenBackground.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkin.json"));
         stage = new Stage(viewport);
 
@@ -63,8 +67,14 @@ public class MainMenuScreen extends ScreenAdapter{
         viewport.apply();
         game.getbatch().setProjectionMatrix(viewport.getCamera().combined);
         
+        float titleWidth = viewport.getWorldWidth() * 0.78f;
+        float titleHeight = titleWidth * menuScreenBackground.getHeight() / menuScreenBackground.getWidth();
+        float titleX = (viewport.getWorldWidth() - titleWidth) / 2f;
+        float titleY = viewport.getWorldHeight() - titleHeight;
+
         game.getbatch().begin();
-        game.getbatch().draw(menuScreenBackground, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
+        game.getbatch().draw(backgroundTexture, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
+        game.getbatch().draw(menuScreenBackground, titleX, titleY, titleWidth, titleHeight);
         
         game.getbatch().end();
 
@@ -74,10 +84,29 @@ public class MainMenuScreen extends ScreenAdapter{
 
     @Override 
     public void dispose(){
+        backgroundTexture.dispose();
         menuScreenBackground.dispose();
         stage.dispose();
         playButtonSkin.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
+    }
+
+    private Texture createBlurredTexture(String path, int blurPasses){
+        Pixmap current = new Pixmap(Gdx.files.internal(path));
+        for (int i = 0; i < blurPasses; i++){
+            int nextW = Math.max(1, current.getWidth() / 2);
+            int nextH = Math.max(1, current.getHeight() / 2);
+            Pixmap next = new Pixmap(nextW, nextH, current.getFormat());
+            next.setFilter(Pixmap.Filter.BiLinear);
+            next.drawPixmap(current, 0, 0, current.getWidth(), current.getHeight(), 0, 0, nextW, nextH);
+            current.dispose();
+            current = next;
+        }
+        Texture texture = new Texture(current);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        texture.setWrap(Texture.TextureWrap.ClampToEdge, Texture.TextureWrap.ClampToEdge);
+        current.dispose();
+        return texture;
     }
 
     @Override 
