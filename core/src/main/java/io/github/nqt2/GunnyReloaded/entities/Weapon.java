@@ -1,5 +1,6 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
@@ -9,25 +10,36 @@ public class Weapon {
     private static final float SPREAD_ANGLE_STEP = 5f;
 
     private String name;
-    private TextureRegion weaponTexture;
+    private TextureRegion bulletTexture;
     private int projectileNumber;
     private float projectileWindEffectiveness;
     private int projectileDamage;
     private int projectileExplosionRadius;
     private float maxFirePower;
+    protected boolean bulletAerodynamic;
+    public TextureRegion weaponTexture;
+    private float width, height;
 
     public Weapon(int count, float windeff, int dmg, int xplrad, float maxpower, TextureRegion texture) {
         this("Weapon", count, windeff, dmg, xplrad, maxpower, texture);
     }
 
-    public Weapon(String name, int count, float windeff, int dmg, int xplrad, float maxpower, TextureRegion texture) {
+    public Weapon(String name, int count, float windeff, int dmg, int xplrad, float maxpower, TextureRegion texture, boolean aer, TextureRegion wtexture, float width, float height) {
         this.name = name;
         this.projectileNumber = Math.max(1, count);
         this.projectileWindEffectiveness = windeff;
         this.projectileDamage = dmg;
         this.projectileExplosionRadius = xplrad;
         this.maxFirePower = maxpower;
-        this.weaponTexture = texture;
+        this.bulletTexture = texture;
+        bulletAerodynamic = aer;
+        weaponTexture = wtexture;
+        this.width = width;
+        this.height = height;
+    }
+
+    public Weapon(String name, int count, float windeff, int dmg, int xplrad, float maxpower, TextureRegion texture){
+        this(name, count, windeff, dmg, xplrad, maxpower, texture, false, texture, 19*1.5f, 23*1.5f);
     }
 
     public List<Projectile> fire(Vector2 spawnPos, float baseAngleDeg, float chargeRatio, float windForce) {
@@ -46,7 +58,8 @@ public class Weapon {
                 projectileWindEffectiveness,
                 projectileExplosionRadius,
                 projectileDamage,
-                weaponTexture
+                bulletTexture,
+                bulletAerodynamic
             );
             spawnedProjectiles.add(p);
         }
@@ -55,5 +68,16 @@ public class Weapon {
 
     public String getName() {
         return name;
+    }
+
+    public void draw(SpriteBatch batch, float x, float y, float angle){
+        batch.draw(
+            weaponTexture,
+            x, y,
+            0, height/2f,
+            width, height,
+            1, 1,
+            angle
+        );
     }
 }

@@ -1,0 +1,9 @@
+{
+"com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle": {
+	"default": {
+		"up": "play button up v2",
+		"down": "play button down v2",
+		"over": "play button over v2"
+	}
+}
+}

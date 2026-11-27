@@ -41,7 +41,7 @@ public class GameWorld {
     private int playerAliveLeft;
     private int currentPlayerIndex = 0;
     private boolean pAlive[];
-    public static final float PLAYER_COUNT_FROM = 16f;
+    public static final float PLAYER_COUNT_FROM = 26f;
     public static final float DELAY = 1.36f;
 
     private Stage ingameStage;
@@ -70,13 +70,13 @@ public class GameWorld {
         bigAtlas = atlas;
         
         bulletTextureRegion = bigAtlas.findRegion("projectile-rock");
-        rocketTextureRegion = bigAtlas.findRegion("projectile-greenrocket");
+        rocketTextureRegion = bigAtlas.findRegion("pixelRocket");
         AngleIndicator = bigAtlas.findRegion("AngleIndicator");
 
         weaponList = new ArrayList<>();
-        weaponList.add(new Weapon("Rock", 1, 1.0f, 360, 69, 969f, bulletTextureRegion));
-        weaponList.add(new Weapon("Rocket", 1, 0.3f, 450, 50, 1250f, rocketTextureRegion));
-        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 160, 40, 900f, bulletTextureRegion));
+        weaponList.add(new Weapon("Bomb", 1, 1.0f, 360, 69, 969f, bigAtlas.findRegion("pixelBombv2")));
+        weaponList.add(new Weapon("Rocket", 1, 0.3f, 450, 50, 1250f, rocketTextureRegion, true, bigAtlas.findRegion("rocketLauncher"), 48, 24));
+        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 160, 40, 900f, bigAtlas.findRegion("pixelBombv2"), false, bigAtlas.findRegion("shotgun"), 48, 24));
 
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
@@ -88,7 +88,7 @@ public class GameWorld {
         }
         playerAliveLeft = playerNumber;
 
-        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("Blastv1"));
+        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("Blastv2"));
 
         playerTimer = PLAYER_COUNT_FROM;
         delayAfterShot = DELAY;

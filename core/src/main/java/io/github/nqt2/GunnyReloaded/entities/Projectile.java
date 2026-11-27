@@ -22,13 +22,15 @@ public class Projectile{
     // Trạng thái & Hiển thị
     private boolean isDestroyed = false;
     private float lifeTime = 7.0f;
-    private TextureRegion textureRegion; // Mượn ảnh từ AssetManager/Screen
+    private TextureRegion textureRegion;
+
+    protected boolean aerodynamic;
 
     // Khai báo một biến tạm ở cấp độ Class (Field) để tái sử dụng, tránh tạo object mới mỗi frame
     private final Vector2 oldPos = new Vector2();
 
     // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion){
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer){
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
@@ -43,13 +45,13 @@ public class Projectile{
         this.windEffectiveness = windEffectiveness;
         explosionRadius = explosrad;
         damage = dmg;
-
+        aerodynamic = aer;
         this.textureRegion = textureRegion;
     }
 
     // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce, int explosrad, int dmg, TextureRegion textureRegion) {
-        this(startX, startY, angleDeg, power, windForce,0 ,explosrad, dmg, textureRegion);
+        this(startX, startY, angleDeg, power, windForce,0 ,explosrad, dmg, textureRegion, false);
     }
 
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce,  TextureRegion textureRegion) {
@@ -57,7 +59,7 @@ public class Projectile{
     }
 
     public Projectile(Vector2 spawnPos, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion){
-        this(spawnPos.x, spawnPos.y, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion);
+        this(spawnPos.x, spawnPos.y, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion, false);
     }
     
     public void update(float dt, float gravity) {
@@ -108,7 +110,7 @@ public class Projectile{
         //spinSpeed: toc' do. goc' (do mixi/frame), am: clockwise, duong: counter-clockwise
         if (isDestroyed || textureRegion == null) return;
 
-        spinRot += spinSpeed*velocity.len();
+        if (!aerodynamic) spinRot += spinSpeed*velocity.len();
 
         batch.draw(
         textureRegion,
@@ -117,8 +119,12 @@ public class Projectile{
         width / 2f, height / 2f,  // Gốc xoay (Origin) nằm ở chính giữa viên đạn
         width, height,            // Kích thước hiển thị
         1f, 1f,                   // Tỉ lệ Co/Giãn (Scale)
-        spinRot             // Góc xoay
+        aerodynamic ? velocity.angleDeg() : spinRot             // Góc xoay
         );
+    }
+
+    public void render(SpriteBatch batch, float spin){
+        render(batch, spin, textureRegion.getRegionWidth()*2, textureRegion.getRegionHeight()*2);
     }
     
     public void destroyProjectile(){

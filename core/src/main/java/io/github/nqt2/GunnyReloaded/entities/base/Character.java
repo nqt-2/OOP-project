@@ -67,7 +67,7 @@ public abstract class Character {
         walkAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         fallAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         shootAnim = new Animation<TextureRegion>(0.125f, atlas.findRegions("SHOOTINGv2"));
-        hitAnim = new Animation<TextureRegion>(6.9f/4, atlas.findRegions("HITv2"));
+        hitAnim = new Animation<TextureRegion>(6.9f/2, atlas.findRegions("HITv3"));
         allAnim = atlas;
 
         this.maxHp = maxHp;
@@ -99,7 +99,7 @@ public abstract class Character {
         }
 
         // RULE [FALLING]: Bắt buộc chuyển sang FALLING khi isGrounded == false (bị đục đất bên dưới)
-        if (!isGrounded) {
+        if (!isGrounded && currentState != State.HIT) {
             setCurrentState(State.FALLING);
             velocity.x -= 3.6*dt; //giam? dan` vt ngang khi đang rơi tự do
             velocity.y += gravity * dt;
@@ -344,7 +344,7 @@ public abstract class Character {
         boolean wasInAir = !this.isGrounded;
         this.isGrounded = grounded;
 
-        if (currentState == State.DEAD) return;
+        if (currentState == State.DEAD || currentState == State.HIT) return;
 
         if (!grounded) {
             // RULE [FALLING]: Bắt buộc chuyển sang FALLING ngay khi mất đất dưới chân

@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -145,6 +146,16 @@ public class Player extends Character {
     public void resetCharge() {
         isCharging = false;
         shootPower = lastShotPower = 0f;
+    }
+
+    @Override 
+    public void render(SpriteBatch batch){
+        super.render(batch);
+        if (currentState != State.DEAD) currentWeapon.draw(
+            batch,
+            position.x + bounds.width/2, position.y + bounds.height/3f,
+            getActualShootAngle()
+        );
     }
 
     // ==================== GETTERS CHO UI & GAMEWORLD ====================

@@ -101,8 +101,14 @@ public class GameScreen extends ScreenAdapter {
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
 
+        parameter.color = Color.GOLD;
+        parameter.shadowColor = Color.BROWN;
+        parameter.shadowOffsetX = 5;
+        parameter.shadowOffsetY = 5;
         parameter.size = 136;
-        endGame = new Label("Time: null", new LabelStyle(generator.generateFont(parameter), Color.PINK));
+        generator.dispose();
+        generator = new FreeTypeFontGenerator(Gdx.files.internal("Game_Texture/boldspixels.ttf"));
+        endGame = new Label(" ", new LabelStyle(generator.generateFont(parameter), Color.GOLD));
         endGame.setVisible(false);
 
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
@@ -199,6 +205,7 @@ public class GameScreen extends ScreenAdapter {
         backButtonSkin.dispose();
         gameWorld.dispose();
         font.dispose();
+        endGame.getStyle().font.dispose();
         //if (bigAtlas != null) bigAtlas.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }

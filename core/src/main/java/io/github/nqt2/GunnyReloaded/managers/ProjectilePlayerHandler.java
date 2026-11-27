@@ -104,7 +104,7 @@ public class ProjectilePlayerHandler {
 
     public void render(SpriteBatch batch, float spin) {
         for (Projectile projectile : activeProjectiles) {
-            projectile.render(batch, spin, 20, 20);
+            projectile.render(batch, spin);
         }
     }
 

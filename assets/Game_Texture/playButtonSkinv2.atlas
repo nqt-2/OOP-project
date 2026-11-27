@@ -1,0 +1,55 @@
+
+playButtonSkinv2.png
+size: 256, 256
+format: RGBA8888
+repeat: none
+play button down
+  rotate: false
+  xy: 1, 151
+  size: 87, 52
+  orig: 87, 52
+  offset: 0, 0
+  index: -1
+play button down v2
+  rotate: false
+  xy: 1, 49
+  size: 84, 50
+  orig: 84, 50
+  offset: 0, 0
+  index: -1
+play button focus
+  rotate: false
+  xy: 90, 155
+  size: 85, 48
+  split: 1, 0, 1, 0
+  orig: 85, 48
+  offset: 0, 0
+  index: -1
+play button over
+  rotate: false
+  xy: 90, 155
+  size: 85, 48
+  orig: 85, 48
+  offset: 0, 0
+  index: -1
+play button over v2
+  rotate: false
+  xy: 90, 107
+  size: 84, 46
+  orig: 84, 46
+  offset: 0, 0
+  index: -1
+play button up
+  rotate: false
+  xy: 1, 101
+  size: 87, 48
+  orig: 87, 48
+  offset: 0, 0
+  index: -1
+play button up v2
+  rotate: false
+  xy: 1, 1
+  size: 84, 46
+  orig: 84, 46
+  offset: 0, 0
+  index: -1
