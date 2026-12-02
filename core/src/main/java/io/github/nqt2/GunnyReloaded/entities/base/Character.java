@@ -214,14 +214,21 @@ public abstract class Character {
 
     public void render(SpriteBatch batch) {
         float scaleX = isFacingRight ? 1f : -1f;
+        float w = bounds.width/ACTUAL_WIDTH_RATIO, h = bounds.height/ACTUAL_HEIGHT_RATIO;
 
         batch.draw(
             curFrame,
             position.x - scaleX*bounds.width, position.y,
             bounds.width / 2f, 0f, // Origin X, Y (Giữa chân)
-            bounds.width/ACTUAL_WIDTH_RATIO, bounds.height/ACTUAL_HEIGHT_RATIO,
+            w, h,
             scaleX, 1f,            // Lật ảnh an toàn qua scaleX
             rotationAngle
+        );
+
+        if (currentState != State.DEAD) batch.draw(
+            allAnim.findRegion("hp_bar"),
+            position.x - bounds.width, position.y + h + 3,
+            w*currentHp/(float)maxHp, 6
         );
     }
 
@@ -391,9 +398,13 @@ public abstract class Character {
 
     public int getCurrentHp() { return currentHp; }
     public int getMaxHp() { return maxHp; }
+    public float getPercentHpLeft() {
+        return currentHp/(float)maxHp;
+    }
     
     public float getCurrentStamina() { return currentStamina; }
     public float getMaxStamina() { return maxStamina; }
+    public float getPercentStaminaLeft() {return currentStamina/maxStamina;}
 
     public boolean isGrounded() { return isGrounded; }
 

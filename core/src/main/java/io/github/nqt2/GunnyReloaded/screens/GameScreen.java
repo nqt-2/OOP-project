@@ -53,6 +53,7 @@ public class GameScreen extends ScreenAdapter {
     private Label endGame;
     private UiComponent staminaBar;
     private UiComponent healthBar;
+    private UiComponent hpFrame;
     
     public GameScreen(Main tgame){
 //debug o? day (dang dung` cons nay`)
@@ -114,10 +115,13 @@ public class GameScreen extends ScreenAdapter {
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
         uiStage.addActor(chargeBar);
 
-        healthBar = new UiComponent(36, screenH - 36, 0, 14, bigAtlas.findRegion("testRec"));
+        hpFrame = new UiComponent(13, screenH - screenW*0.69f*0.25f, screenW*0.69f, screenW*0.69f*0.25f, bigAtlas.findRegion("hp_frame"));
+        uiStage.addActor(hpFrame);
+
+        healthBar = new UiComponent(36, screenH - 36, 0, 14, bigAtlas.findRegion("hp_bar"));
         uiStage.addActor(healthBar);
 
-        staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("testRec"));
+        staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("stamina_bar"));
         uiStage.addActor(staminaBar);
 
         table.add(playerLeft).expandX().top().right().spaceRight(5);
@@ -146,6 +150,7 @@ public class GameScreen extends ScreenAdapter {
         screenH = uiStage.getViewport().getScreenHeight();
         healthBar.setY(screenH - 36);
         staminaBar.setY(screenH - 69);
+        hpFrame.setY(screenH - screenW*0.69f*0.25f);
     }
 
     @Override 
@@ -185,8 +190,8 @@ public class GameScreen extends ScreenAdapter {
             }
 
             chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/100f*screenW*0.69f);
-            healthBar.setWidth(gameWorld.getPlayer().getCurrentHp()/(float)gameWorld.getPlayer().getMaxHp()*screenW*0.5f);
-            staminaBar.setWidth(gameWorld.getPlayer().getCurrentStamina()/100*screenW*0.36f);
+            healthBar.setWidth(gameWorld.getPlayer().getPercentHpLeft()*screenW*0.5f);
+            staminaBar.setWidth(gameWorld.getPlayer().getPercentStaminaLeft()*screenW*0.36f);
         } else {
             if (!endGame.isVisible()){
                 endGame.setVisible(true);

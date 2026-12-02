@@ -71,13 +71,15 @@ public class Weapon {
     }
 
     public void draw(SpriteBatch batch, float x, float y, float angle){
+        float flip = angle>90 ? -1 : 1;
+
         batch.draw(
             weaponTexture,
             x, y,
             0, height/2f,
             width, height,
-            1, 1,
-            angle
+            1, flip,
+            angle //dvi. : do.
         );
     }
 }

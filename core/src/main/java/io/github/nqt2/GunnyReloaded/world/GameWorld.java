@@ -56,7 +56,7 @@ public class GameWorld {
 
     public GameWorld(TextureAtlas atlas, int playerNumber){
         //terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
-        terrain = new Terrain("tilesets_tilemaps/map1.png", "Terrain_Texture/2 Background/Day/Background.png");
+        terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
         ingameStage = new Stage();
 
         TextureAtlas tess;
@@ -126,9 +126,12 @@ public class GameWorld {
             delayAfterShot = DELAY;
             player.resetCharge();
             player.refillStamina();
-            if (currentPlayerIndex < playerList.size()-1) currentPlayerIndex++;
-            else currentPlayerIndex = 0;            
+            
+            do{
+            currentPlayerIndex = (currentPlayerIndex+1)%playerList.size();
             player = playerList.get(currentPlayerIndex);
+            } while (player.getCurrentState() == Character.State.DEAD);
+            
             if (pAlive[currentPlayerIndex]) {
                 updateWindForNextTurn();
             }
