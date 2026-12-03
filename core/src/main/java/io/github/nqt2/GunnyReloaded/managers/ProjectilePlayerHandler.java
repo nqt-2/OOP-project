@@ -96,7 +96,7 @@ public class ProjectilePlayerHandler {
         // Gây sát thương AOE lan ra các nhân vật lân cận
         for (Character c : characters) {
             if (c.getBounds().overlaps(explosion.blast)) {
-                c.takeDamage(projectile.getDamage());
+                c.takeDamage(projectile.getDamage(), projectile);
             }
         }
         

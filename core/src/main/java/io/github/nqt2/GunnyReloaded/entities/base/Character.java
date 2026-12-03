@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+
+import io.github.nqt2.GunnyReloaded.entities.Projectile;
 import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 public abstract class Character {
@@ -14,7 +16,6 @@ public abstract class Character {
     public enum State { 
         IDLE,     // Đứng yên trên đất, không thao tác
         WALK,     // Đang di chuyển trên đất
-        FALLING,  // Đang rơi tự do (isGrounded == false)
         SHOOTING, // Đang thực hiện bắn (thay cho ATTACK cũ)
         HIT,      // Bị trúng đạn / Mất máu
         DEAD      // Đã hết máu (HP = 0)
@@ -24,8 +25,7 @@ public abstract class Character {
 
     // Thời gian chạy Animation mặc định (có thể tùy chỉnh theo bộ Sprite của bạn)
     protected static final float SHOOT_ANIM_DURATION = 0.5f;
-    protected static final float HIT_ANIM_DURATION = 0.69f;
-    protected static final float HIT_KNOCKBACK_SPEED = 40f; // Tốc độ giật lùi nhẹ khi trúng đạn
+    protected static final float HIT_ANIM_DURATION = 0.36f;
     protected static final float MAX_CLIMB = 12f;
     // Hằng số vật lý cơ bản
     //protected static final float GRAVITY = -600f;
@@ -35,6 +35,7 @@ public abstract class Character {
     protected Vector2 position;
     protected Vector2 velocity;
     protected Rectangle bounds;
+    protected Vector2 knockback;
     // Các biến trạng thái bổ sung
     protected boolean isGrounded = true; 
     protected float rotationAngle = 0f;     // Góc nghiêng của thân theo địa hình
@@ -67,7 +68,7 @@ public abstract class Character {
         walkAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         fallAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         shootAnim = new Animation<TextureRegion>(0.125f, atlas.findRegions("SHOOTINGv2"));
-        hitAnim = new Animation<TextureRegion>(6.9f/2, atlas.findRegions("HITv3"));
+        hitAnim = new Animation<TextureRegion>(0.36f/2f, atlas.findRegions("HITv3"));
         allAnim = atlas;
 
         this.maxHp = maxHp;
@@ -76,7 +77,7 @@ public abstract class Character {
         currentStamina = maxStamina;
         this.currentState = State.IDLE;
         curFrame = idleAnim.getKeyFrame(stateTime, true);
-        
+        knockback = new Vector2();
     }
 
     public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
@@ -98,9 +99,8 @@ public abstract class Character {
             return;
         }
 
-        // RULE [FALLING]: Bắt buộc chuyển sang FALLING khi isGrounded == false (bị đục đất bên dưới)
+        // RULE [FALL]: kt = isgrounded
         if (!isGrounded && currentState != State.HIT) {
-            setCurrentState(State.FALLING);
             velocity.x -= 3.6*dt; //giam? dan` vt ngang khi đang rơi tự do
             velocity.y += gravity * dt;
 
@@ -134,7 +134,7 @@ public abstract class Character {
         
         updateStateTransitions();
 
-        // Reset vận tốc ngang sau mỗi frame (trừ khi HIT va` FALLING)
+        // Reset vận tốc ngang sau mỗi frame khi tren dat
         if (isGrounded) {
             velocity.x = 0;
         }
@@ -176,13 +176,6 @@ public abstract class Character {
                     setCurrentState(State.IDLE);
                 }
                 break;
-
-            case FALLING:
-                // Nếu đã chạm đất (isGrounded == true) -> thoát FALLING về IDLE
-                curFrame = fallAnim.getKeyFrame(stateTime, true);
-                if (isGrounded) setCurrentState(State.IDLE);
-                break;
-
             default:              
         }
     }
@@ -243,7 +236,7 @@ public abstract class Character {
 
     /**
      * Kiểm tra xem nhân vật có đang bị khóa Input điều khiển hay không.
-     * Phục vụ quy tắc của FALLING, SHOOTING, HIT, DEAD.
+     * Phục vụ quy tắc của SHOOTING, HIT, DEAD.
      */
     public boolean isInputLocked() {
         return 
@@ -254,7 +247,7 @@ public abstract class Character {
     }
 
     public void move(float speed, float dt, Terrain terrain) {
-        // RULE: Khóa di chuyển khi đang FALLING, SHOOTING, HIT, DEAD hoặc không chạm đất
+        // RULE: Khóa di chuyển khi đang SHOOTING, HIT, DEAD hoặc không chạm đất
         if (isInputLocked()) return;
 
         int pivot = 0;
@@ -318,7 +311,7 @@ public abstract class Character {
         this.shootAngle = MathUtils.clamp(shootAngle + deltaAngle, -90f, 90f);
     }
 
-    public void takeDamage(int damage) {
+    public void takeDamage(int damage, Projectile projectile) {
         if (currentState == State.DEAD) return;
         
         this.currentHp = Math.max(-1, this.currentHp - damage);
@@ -330,9 +323,8 @@ public abstract class Character {
         } else {
             // RULE [HIT]: Bị trúng đạn -> Khóa input, chạy hiệu ứng giật lùi nhẹ ngược hướng mặt
             setCurrentState(State.HIT);
-            if (isGrounded) {
-                this.velocity.x = isFacingRight ? -HIT_KNOCKBACK_SPEED : HIT_KNOCKBACK_SPEED;
-            }
+            projectile.getKnockback(bounds.getCenter(knockback));
+            velocity.add(knockback);
         }
     }
 
@@ -360,11 +352,7 @@ public abstract class Character {
 
         if (currentState == State.DEAD || currentState == State.HIT) return;
 
-        if (!grounded) {
-            // RULE [FALLING]: Bắt buộc chuyển sang FALLING ngay khi mất đất dưới chân
-            //this.velocity.x = 0;
-            if (velocity.y < -13.6f)setCurrentState(State.FALLING);
-        } else if (wasInAir) {
+        if (wasInAir) {
             // Vừa tiếp đất từ trạng thái rơi -> dừng rơi và về IDLE
             this.velocity.y = 0;
             this.velocity.x = 0;

@@ -17,6 +17,7 @@ public class Projectile{
     // Thông số mac. dinh.
     private int explosionRadius; // Bán kính đục hố
     private int damage;
+    private float knockback;
     protected float spinRot = 0;
 
     // Trạng thái & Hiển thị
@@ -47,6 +48,7 @@ public class Projectile{
         damage = dmg;
         aerodynamic = aer;
         this.textureRegion = textureRegion;
+        knockback = 0.00069f*(float)dmg;
     }
 
     // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'
@@ -81,6 +83,14 @@ public class Projectile{
         // 3. Nhích vị trí mới
         position.x += velocity.x * dt;
         position.y += velocity.y * dt;
+    }
+
+    public Vector2 getKnockback(Vector2 v){
+        v.sub(position);
+        float amplifier = (explosionRadius - v.len())*knockback;
+        v.x *= amplifier;
+        v.y *= amplifier;
+        return v;
     }
 
     public void render(SpriteBatch batch) {
