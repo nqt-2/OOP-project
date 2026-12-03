@@ -399,7 +399,7 @@ public abstract class Character {
     public int getCurrentHp() { return currentHp; }
     public int getMaxHp() { return maxHp; }
     public float getPercentHpLeft() {
-        return currentHp/(float)maxHp;
+        return currentHp>0 ? currentHp/(float)maxHp : 0;
     }
     
     public float getCurrentStamina() { return currentStamina; }
@@ -411,10 +411,12 @@ public abstract class Character {
     public float getRotationAngle() { return rotationAngle; }
     public void setRotationAngle(float angle) { this.rotationAngle = angle; }
 
-    public boolean isFacingRight() { return isFacingRight; }
-    public void setFacingRight(boolean facingRight) { this.isFacingRight = facingRight; }
+    //public boolean isFacingRight() { return isFacingRight; }
+    //public void setFacingRight(boolean facingRight) { this.isFacingRight = facingRight; }
     
-    public State getCurrentState() { return currentState; }
+    public boolean isDead(){
+        return currentState == State.DEAD;
+    }
     public float getStateTime() { return stateTime; }
     public void kill(){
         currentState = State.DEAD;

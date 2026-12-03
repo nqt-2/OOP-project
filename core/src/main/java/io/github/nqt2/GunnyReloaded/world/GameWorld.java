@@ -104,11 +104,11 @@ public class GameWorld {
         //windNow = MathUtils.random(-MAX_WIND, MAX_WIND);
 
         //turn managing
-        if (player.getCurrentState() == Character.State.DEAD && pAlive[currentPlayerIndex]){
-            player.kill();
-            playerAliveLeft--;
-            pAlive[currentPlayerIndex] = false;
-            return;
+        for (Character pla : playerList){
+            if (pla.isDead() && pAlive[playerList.indexOf(pla)]){            
+                playerAliveLeft--;
+                pAlive[playerList.indexOf(pla)] = false;
+            }
         }
 
         if (playerTimer > 0 && pAlive[currentPlayerIndex]){
@@ -128,9 +128,9 @@ public class GameWorld {
             player.refillStamina();
             
             do{
-            currentPlayerIndex = (currentPlayerIndex+1)%playerList.size();
-            player = playerList.get(currentPlayerIndex);
-            } while (player.getCurrentState() == Character.State.DEAD);
+                currentPlayerIndex = (currentPlayerIndex+1)%playerList.size();
+                player = playerList.get(currentPlayerIndex);
+            } while (player.isDead());
             
             if (pAlive[currentPlayerIndex]) {
                 updateWindForNextTurn();

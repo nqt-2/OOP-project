@@ -9,23 +9,29 @@ public class UiComponent extends Actor{
     private float y;
     private float width;
     private float height;
+    private float maxWidth;
     private TextureRegion uiTexture;
 
-    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture, boolean visi){
+    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture, boolean visi, float mw){
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.uiTexture = uiTexture;
         setVisible(visi);
+        maxWidth = mw;
+    }
+
+    public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture, float mw){
+        this(x, y, width, height, uiTexture, true, mw);
     }
 
     public UiComponent(float x, float y, float width, float height, TextureRegion uiTexture){
-        this(x, y, width, height, uiTexture, true);
+        this(x, y, width, height, uiTexture, true, width);
     }
 
     public UiComponent(float x, float y, TextureRegion uiTexture) {
-        this(x, y, uiTexture.getRegionWidth(), uiTexture.getRegionHeight(), uiTexture);        
+        this(x, y, uiTexture.getRegionWidth(), uiTexture.getRegionHeight(), uiTexture, uiTexture.getRegionWidth());        
     }
 
     public UiComponent(TextureRegion uiTexture){
@@ -39,11 +45,14 @@ public class UiComponent extends Actor{
     public void setWidth(float w){
         if(w >= 0f)width = w;
     }
+    public void setWidthByPercent(float percentOfMaxW){
+        width = percentOfMaxW*maxWidth;
+    }
     public void setHeight(float h){
         if(h >= 0f)height = h;
     }
 
-    public void setY(int py){
+    public void setY(float py){
         if(py >= 0f)y = py;
     }
 

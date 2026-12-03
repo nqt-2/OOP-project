@@ -115,13 +115,13 @@ public class GameScreen extends ScreenAdapter {
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
         uiStage.addActor(chargeBar);
 
-        hpFrame = new UiComponent(13, screenH - screenW*0.69f*0.25f, screenW*0.69f, screenW*0.69f*0.25f, bigAtlas.findRegion("hp_frame"));
+        hpFrame = new UiComponent(0, screenH - 100, screenW*0.5f, 130, bigAtlas.findRegion("hp_frame"));
         uiStage.addActor(hpFrame);
 
-        healthBar = new UiComponent(36, screenH - 36, 0, 14, bigAtlas.findRegion("hp_bar"));
+        healthBar = new UiComponent(screenW*0.5f*31/128f, screenH - 73.125f, screenW*0.5f*92f/128f, 20.3125f, bigAtlas.findRegion("hp_bar"));
         uiStage.addActor(healthBar);
 
-        staminaBar = new UiComponent(36, screenH - 69, 0, 14, bigAtlas.findRegion("stamina_bar"));
+        staminaBar = new UiComponent(screenW*0.5f*31/128f, screenH - 97.5f, screenW*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
         uiStage.addActor(staminaBar);
 
         table.add(playerLeft).expandX().top().right().spaceRight(5);
@@ -148,9 +148,9 @@ public class GameScreen extends ScreenAdapter {
         viewport.update(width, height, true);
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
-        healthBar.setY(screenH - 36);
-        staminaBar.setY(screenH - 69);
-        hpFrame.setY(screenH - screenW*0.69f*0.25f);
+        healthBar.setY(screenH - 73.125f);
+        staminaBar.setY(screenH - 97.5f);
+        hpFrame.setY(screenH - 140);
     }
 
     @Override 
@@ -190,8 +190,8 @@ public class GameScreen extends ScreenAdapter {
             }
 
             chargeBar.setWidth(gameWorld.getPlayer().getShootPower()/100f*screenW*0.69f);
-            healthBar.setWidth(gameWorld.getPlayer().getPercentHpLeft()*screenW*0.5f);
-            staminaBar.setWidth(gameWorld.getPlayer().getPercentStaminaLeft()*screenW*0.36f);
+            healthBar.setWidthByPercent(gameWorld.getPlayer().getPercentHpLeft());
+            staminaBar.setWidthByPercent(gameWorld.getPlayer().getPercentStaminaLeft());
         } else {
             if (!endGame.isVisible()){
                 endGame.setVisible(true);
