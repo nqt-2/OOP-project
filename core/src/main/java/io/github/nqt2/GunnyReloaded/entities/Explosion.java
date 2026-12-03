@@ -29,6 +29,7 @@ public class Explosion extends Actor{
     public void draw(Batch batch, float parentAlpha){
         float r = radius*getScaleX();
         batch.draw(explodingTexture, getX()-r, getY()-r, r*2, r*2);
+        //batch.draw(explodingTexture, blast.x, blast.y, blast.width, blast.height);
     }
 
     public void explode(float x, float y, float rad){
@@ -41,6 +42,6 @@ public class Explosion extends Actor{
                 Actions.parallel(Actions.scaleTo(1.25f, 1.25f, 0.22f), Actions.fadeOut(0.22f)),
                 Actions.hide()
             ));
-        blast.set(x, y, rad*2, rad*2);
+        blast.set(x-rad, y-rad, rad*2, rad*2);
     }
 }

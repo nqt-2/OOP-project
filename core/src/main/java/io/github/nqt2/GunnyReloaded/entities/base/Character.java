@@ -52,7 +52,7 @@ public abstract class Character {
     protected Animation<TextureRegion> hitAnim;
     protected TextureAtlas allAnim;
     protected TextureRegion curFrame;
-    public final float ACTUAL_WIDTH_RATIO = 13/32f, ACTUAL_HEIGHT_RATIO = 28/32f;
+    public final float ACTUAL_WIDTH_RATIO = 12/32f, ACTUAL_HEIGHT_RATIO = 28/32f;
 
 
     public Character(float startX, float startY, float width, float height, int maxHp, float maxStamina, TextureAtlas atlas) {
@@ -125,7 +125,7 @@ public abstract class Character {
         bounds.setPosition(position.x, position.y);
 
         // Xử lý trừ Stamina khi đang WALK trên mặt đất
-        if (currentState == State.WALK && velocity.x != 0 && isGrounded) {
+        if (currentState == State.WALK && velocity.x != 0) {
             currentStamina = Math.max(0f, currentStamina - STAMINA_COST_PER_SEC * dt);
             if (currentStamina == 0f) {
                 velocity.x = 0; // Hết thể lực thì dừng lại
@@ -225,10 +225,17 @@ public abstract class Character {
             rotationAngle
         );
 
+        //hitbox debug
+        /*batch.draw(
+            allAnim.findRegion("pixel"),
+            bounds.x, bounds.y,
+            bounds.width, bounds.height
+        );*/
+
         if (currentState != State.DEAD) batch.draw(
             allAnim.findRegion("hp_bar"),
             position.x - bounds.width, position.y + h + 3,
-            w*currentHp/(float)maxHp, 6
+            w*getPercentHpLeft(), 6
         );
     }
 
@@ -240,7 +247,7 @@ public abstract class Character {
      */
     public boolean isInputLocked() {
         return 
-            currentState == State.FALLING 
+            (!isGrounded)
             || currentState == State.SHOOTING 
             || currentState == State.HIT 
             || currentState == State.DEAD;
