@@ -100,28 +100,28 @@ public abstract class Character {
         }
 
         // RULE [FALL]: kt = isgrounded
-        if (!isGrounded && currentState != State.HIT) {
+        if (!isGrounded) {
             velocity.x -= 3.6*dt; //giam? dan` vt ngang khi đang rơi tự do
             velocity.y += gravity * dt;
-
-            // Kiểm tra chạm đất
-            if (terrain.isSolid(bounds)) {
-                // Đẩy nhân vật lên khỏi bề mặt đất
-                while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
-                    position.y += 1f;
-                }
-                if (velocity.y < 3.6f)velocity.y = 0f;
-                //vx = 0f;
-                isGrounded = true;
-            }
         } else {
             Rectangle.tmp.setPosition(position.x + velocity.x*dt, position.y - 1);
             if (!terrain.isSolid(Rectangle.tmp)) {
                 isGrounded = false;
             }
         }
+        
 
         position.add(velocity.x * dt, velocity.y * dt);
+        
+        if (terrain.isSolid(bounds)) {
+                // Đẩy nhân vật lên khỏi bề mặt đất
+                while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
+                    position.y += 1f;
+                }
+                velocity.y = 0f;
+                //vx = 0f;
+                isGrounded = true;
+            }
         bounds.setPosition(position.x, position.y);
 
         // Xử lý trừ Stamina khi đang WALK trên mặt đất

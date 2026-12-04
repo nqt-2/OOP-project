@@ -74,14 +74,15 @@ public class GameWorld {
         AngleIndicator = bigAtlas.findRegion("AngleIndicator");
 
         weaponList = new ArrayList<>();
-        weaponList.add(new Weapon("Bomb", 1, 1.0f, 360, 69, 969f, bigAtlas.findRegion("pixelBombv2")));
-        weaponList.add(new Weapon("Rocket", 1, 0.3f, 450, 50, 1250f, rocketTextureRegion, true, bigAtlas.findRegion("rocketLauncher"), 48, 24));
-        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 160, 40, 900f, bigAtlas.findRegion("pixelBombv2"), false, bigAtlas.findRegion("shotgun"), 48, 24));
+        weaponList.add(new Weapon("Bomb", 1, 1.0f, 130, 69, 969f, bigAtlas.findRegion("pixelBombv2")));
+        weaponList.add(new Weapon("Rocket", 1, 0.3f, 200, 50, 1250f, rocketTextureRegion, true, bigAtlas.findRegion("rocketLauncher"), 48, 24));
+        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 80, 40, 900f, bigAtlas.findRegion("pixelBombv2"), false, bigAtlas.findRegion("shotgun"), 48, 24));
 
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
+        float range = terrain.getMapWidth()/(float)playerNumber;
         for (int i=0; i<playerNumber; i++){
-            Player p = new Player(69 + i*400, terrain.getMapHeight() - 36, 64, 64, 500, tess);
+            Player p = new Player(i*range + MathUtils.random(range - 36), terrain.getMapHeight() - 36, 64, 64, 1000, tess);
             p.setWeapon(weaponList.get(0));
             playerList.add(p);
             pAlive[i] = true;

@@ -31,7 +31,7 @@ public class Projectile{
     private final Vector2 oldPos = new Vector2();
 
     // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer){
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer, float knockbackAmplifier){
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
@@ -48,7 +48,12 @@ public class Projectile{
         damage = dmg;
         aerodynamic = aer;
         this.textureRegion = textureRegion;
-        knockback = 0.00069f*(float)dmg;
+        knockback = knockbackAmplifier;
+    }
+
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer){
+        this(startX, startY, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion, aer,
+            dmg*0.00369f);
     }
 
     // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'
@@ -88,8 +93,9 @@ public class Projectile{
     public Vector2 getKnockback(Vector2 v){
         v.sub(position);
         float amplifier = (explosionRadius - v.len())*knockback;
-        v.x *= amplifier;
+        v.x *= amplifier*1.3f;
         v.y *= amplifier;
+        if(v.angleDeg() > 225f && v.angleDeg() < 315f)v.setZero();
         return v;
     }
 
