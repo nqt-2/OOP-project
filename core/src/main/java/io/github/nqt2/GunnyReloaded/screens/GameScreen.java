@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -56,14 +57,15 @@ public class GameScreen extends ScreenAdapter {
     private UiComponent healthBar;
     private UiComponent hpFrame;
     private Music ingameTheme;
+    private Sound win;
     
-    public GameScreen(Main tgame){
+    public GameScreen(Main tgame, int pc){
 //debug o? day (dang dung` cons nay`)
 
         game = tgame;
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld(bigAtlas, 5);
+        gameWorld = new GameWorld(bigAtlas, pc);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
@@ -142,6 +144,7 @@ public class GameScreen extends ScreenAdapter {
         ingameTheme.setLooping(true);
         ingameTheme.setVolume(0.8f);
         ingameTheme.play();
+        win = Gdx.audio.newSound(Gdx.files.internal("win.mp3"));
         generator.dispose();
     }
 
@@ -201,6 +204,7 @@ public class GameScreen extends ScreenAdapter {
             if (!endGame.isVisible()){
                 endGame.setVisible(true);
                 endGame.setText("PLAYER " + gameWorld.getLastStandIndex() + " WIN");
+                win.play(1);
             }
             timeLabel.setText("END!");
         }
@@ -216,7 +220,7 @@ public class GameScreen extends ScreenAdapter {
         gameWorld.dispose();
         font.dispose();
         endGame.getStyle().font.dispose();
-        //if (bigAtlas != null) bigAtlas.dispose();
+        win.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 

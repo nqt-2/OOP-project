@@ -38,14 +38,18 @@ public class Main extends Game {
         return batch;
     }
 
-    public boolean toGameScreen(){
+    public boolean toGameScreen(int playerCount){
         boolean creatednew = false;
         if (gameScreen == null){
-            gameScreen = new GameScreen(this);
+            gameScreen = new GameScreen(this, playerCount);
             creatednew = true;
         }
         setScreen(gameScreen);
         return creatednew;
+    }
+
+    public boolean toGameScreen(){
+        return toGameScreen(4);
     }
 
     public void toMenu(boolean newGameScreen){
