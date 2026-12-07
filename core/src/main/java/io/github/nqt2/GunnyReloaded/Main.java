@@ -4,6 +4,7 @@ package io.github.nqt2.GunnyReloaded;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
+import io.github.nqt2.GunnyReloaded.entities.Explosion;
 import io.github.nqt2.GunnyReloaded.screens.GameScreen;
 import io.github.nqt2.GunnyReloaded.screens.MainMenuScreen;
 
@@ -30,6 +31,7 @@ public class Main extends Game {
         batch.dispose();
         if (gameScreen != null) gameScreen.dispose();
         if (menuScreen != null) menuScreen.dispose();
+        if (Explosion.normalBlastSound != null) Explosion.normalBlastSound.dispose();
     }
 
     public SpriteBatch getbatch(){
