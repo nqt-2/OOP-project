@@ -25,7 +25,7 @@ public abstract class Character {
 
     // Thời gian chạy Animation mặc định (có thể tùy chỉnh theo bộ Sprite của bạn)
     protected static final float SHOOT_ANIM_DURATION = 0.5f;
-    protected static final float HIT_ANIM_DURATION = 0.36f;
+    protected static final float HIT_ANIM_DURATION = 0.6f;
     protected static final float MAX_CLIMB = 12f;
     // Hằng số vật lý cơ bản
     //protected static final float GRAVITY = -600f;
@@ -68,7 +68,7 @@ public abstract class Character {
         walkAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         fallAnim = new Animation<TextureRegion>(0.136f, atlas.findRegions("RUNv2"));
         shootAnim = new Animation<TextureRegion>(0.125f, atlas.findRegions("SHOOTINGv2"));
-        hitAnim = new Animation<TextureRegion>(0.36f/2f, atlas.findRegions("HITv3"));
+        hitAnim = new Animation<TextureRegion>(HIT_ANIM_DURATION/2f, atlas.findRegions("HITv3"));
         allAnim = atlas;
 
         this.maxHp = maxHp;

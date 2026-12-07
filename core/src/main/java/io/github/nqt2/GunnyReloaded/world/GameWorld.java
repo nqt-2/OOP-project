@@ -9,7 +9,10 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
+
+import io.github.nqt2.GunnyReloaded.entities.Clustering;
 import io.github.nqt2.GunnyReloaded.entities.Player;
+import io.github.nqt2.GunnyReloaded.entities.Projectile;
 import io.github.nqt2.GunnyReloaded.entities.Weapon;
 import io.github.nqt2.GunnyReloaded.entities.base.Character;
 import io.github.nqt2.GunnyReloaded.managers.ProjectilePlayerHandler;
@@ -74,9 +77,13 @@ public class GameWorld {
         AngleIndicator = bigAtlas.findRegion("AngleIndicator");
 
         weaponList = new ArrayList<>();
-        weaponList.add(new Weapon("Bomb", 1, 1.0f, 130, 69, 969f, bigAtlas.findRegion("pixelBombv2")));
-        weaponList.add(new Weapon("Rocket", 1, 0.3f, 200, 50, 1250f, rocketTextureRegion, true, bigAtlas.findRegion("rocketLauncher"), 48, 24));
-        weaponList.add(new Weapon("Triple Shot", 3, 1.0f, 80, 40, 900f, bigAtlas.findRegion("pixelBombv2"), false, bigAtlas.findRegion("shotgun"), 48, 24));
+        weaponList.add(new Weapon<Projectile>("Bomb", 1, 1.0f, 130, 69, 969f, bigAtlas.findRegion("pixelBombv2"), bigAtlas.findRegion("Blastv2"), Projectile::new));
+        weaponList.add(new Weapon<Projectile>("Rocket", 1, 0.3f, 200, 50, 1250f, rocketTextureRegion, true, bigAtlas.findRegion("rocketLauncher"), 48, 24, bigAtlas.findRegion("Blastv2"), Projectile::new));
+        weaponList.add(new Weapon<Projectile>("Triple Shot", 3, 1.0f, 80, 40, 900f, bigAtlas.findRegion("pixelBombv2"), false, bigAtlas.findRegion("shotgun"), 48, 24, bigAtlas.findRegion("Blastv2"), Projectile::new));
+        weaponList.add(new Weapon<Clustering>("Cluster Bomb", 1, 1, 130, 60, 900, bigAtlas.findRegion("pixelBombv2"), bigAtlas.findRegion("Blastv2"),
+            (x, y, angle, power, wind, windEffectiveness, radius, damage, texture, aerodynamic, blast) ->
+                new Clustering(x, y, angle, power, wind, windEffectiveness, radius, damage, texture,
+                    aerodynamic, damage * 0.00369f, blast)));
 
         playerList = new ArrayList<>();
         pAlive = new boolean[playerNumber];
@@ -89,7 +96,7 @@ public class GameWorld {
         }
         playerAliveLeft = playerNumber;
 
-        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage, bigAtlas.findRegion("Blastv2"));
+        projectilePlayerHandler = new ProjectilePlayerHandler(ingameStage);
 
         playerTimer = PLAYER_COUNT_FROM;
         delayAfterShot = DELAY;

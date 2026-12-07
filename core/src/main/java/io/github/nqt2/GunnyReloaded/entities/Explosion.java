@@ -44,4 +44,6 @@ public class Explosion extends Actor{
             ));
         blast.set(x-rad, y-rad, rad*2, rad*2);
     }
+
+    public TextureRegion getBlastTexture(){ return explodingTexture;}
 }

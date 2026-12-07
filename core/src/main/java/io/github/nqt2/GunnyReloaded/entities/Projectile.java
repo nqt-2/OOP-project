@@ -1,37 +1,42 @@
 package io.github.nqt2.GunnyReloaded.entities;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 
 
 public class Projectile{
     // Vị trí & Động lực học
-    private Vector2 position;
-    private Vector2 velocity;
+    protected Vector2 position;
+    protected Vector2 velocity;
 
     // Các thông số Môi trường & Vật lý KHÔNG ĐỔI trong suốt vòng đời viên đạn
-    private final float windForce;
-    private float windEffectiveness = 1f; // Hệ số ăn gió của loại đạn này
+    protected final float windForce;
+    protected float windEffectiveness = 1f; // Hệ số ăn gió của loại đạn này
 
     // Thông số mac. dinh.
-    private int explosionRadius; // Bán kính đục hố
-    private int damage;
-    private float knockback;
+    protected int explosionRadius; // Bán kính đục hố
+    protected int damage;
+    protected float knockback;
     protected float spinRot = 0;
 
     // Trạng thái & Hiển thị
-    private boolean isDestroyed = false;
-    private float lifeTime = 7.0f;
-    private TextureRegion textureRegion;
+    protected boolean isDestroyed = false;
+    protected float lifeTime = 7.0f;
+    protected TextureRegion textureRegion;
+    protected Explosion projBlast;
 
     protected boolean aerodynamic;
 
     // Khai báo một biến tạm ở cấp độ Class (Field) để tái sử dụng, tránh tạo object mới mỗi frame
-    private final Vector2 oldPos = new Vector2();
+    protected final Vector2 oldPos = new Vector2();
 
-    // Khoi? tao. 1 projectile voi' damage, ban' kinh' no?, he. so' gio' tuy` chinh?
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer, float knockbackAmplifier){
+    // Khoi? tao. 1 projectile voi' all stat tuy` chinh?
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer, float knockbackAmplifier, TextureRegion blastTexture){
         this.position = new Vector2(startX, startY);
         this.windForce = windForce;
 
@@ -49,16 +54,17 @@ public class Projectile{
         aerodynamic = aer;
         this.textureRegion = textureRegion;
         knockback = knockbackAmplifier;
+        projBlast = new Explosion(blastTexture);
     }
 
-    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer){
+    public Projectile(float startX, float startY, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion, boolean aer, TextureRegion bt){
         this(startX, startY, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion, aer,
-            dmg*0.00369f);
+            dmg*0.00369f, bt);
     }
 
     // Khoi? tao. 1 projectile voi' ban' kinh' no?, damage tuy` chinh?, ko anh? huong? gio'
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce, int explosrad, int dmg, TextureRegion textureRegion) {
-        this(startX, startY, angleDeg, power, windForce,0 ,explosrad, dmg, textureRegion, false);
+        this(startX, startY, angleDeg, power, windForce,0 ,explosrad, dmg, textureRegion, false, textureRegion);
     }
 
     public Projectile(float startX, float startY, float angleDeg, float power, float windForce,  TextureRegion textureRegion) {
@@ -66,7 +72,7 @@ public class Projectile{
     }
 
     public Projectile(Vector2 spawnPos, float angleDeg, float power, float windForce, float windEffectiveness, int explosrad, int dmg, TextureRegion textureRegion){
-        this(spawnPos.x, spawnPos.y, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion, false);
+        this(spawnPos.x, spawnPos.y, angleDeg, power, windForce, windEffectiveness, explosrad, dmg, textureRegion, false, textureRegion);
     }
     
     public void update(float dt, float gravity) {
@@ -147,7 +153,15 @@ public class Projectile{
         isDestroyed = true;
     }
 
+    public void destroyProjectile(Stage stage, List<Projectile> activeProjs){
+        isDestroyed = true;
+        if (stage == null) return;
+        projBlast.explode(position.x, position.y, explosionRadius);
+        stage.addActor(projBlast);
+    }
+
     // Getters
+    public Rectangle getBlastHitbox() {return projBlast.blast;}
     public Vector2 getPosition() { return position; }
     public Vector2 getOldPos() { return oldPos; }
     public boolean isDestroyed() { return isDestroyed; }

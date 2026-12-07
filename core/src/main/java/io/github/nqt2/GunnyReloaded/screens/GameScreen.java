@@ -118,10 +118,10 @@ public class GameScreen extends ScreenAdapter {
         hpFrame = new UiComponent(0, screenH - 100, screenW*0.5f, 130, bigAtlas.findRegion("hp_frame"));
         uiStage.addActor(hpFrame);
 
-        healthBar = new UiComponent(screenW*0.5f*31/128f, screenH - 73.125f, screenW*0.5f*92f/128f, 20.3125f, bigAtlas.findRegion("hp_bar"));
+        healthBar = new UiComponent(screenW*0.5f*31/128f, screenH - 72.125f, screenW*0.5f*92f/128f, 20.3125f, bigAtlas.findRegion("hp_bar"));
         uiStage.addActor(healthBar);
 
-        staminaBar = new UiComponent(screenW*0.5f*31/128f, screenH - 97.5f, screenW*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
+        staminaBar = new UiComponent(screenW*0.5f*31/128f, screenH - 96.5f, screenW*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
         uiStage.addActor(staminaBar);
 
         table.add(playerLeft).expandX().top().right().spaceRight(5);
@@ -136,7 +136,7 @@ public class GameScreen extends ScreenAdapter {
         table.row();
         table.add(endGame).expand().center().colspan(table.getColumns());
         
-        table.setDebug(true);
+        //table.setDebug(true);
         generator.dispose();
     }
 
@@ -148,8 +148,8 @@ public class GameScreen extends ScreenAdapter {
         viewport.update(width, height, true);
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
-        healthBar.setY(screenH - 73.125f);
-        staminaBar.setY(screenH - 97.5f);
+        healthBar.setY(screenH - 72.125f);
+        staminaBar.setY(screenH - 96.5f);
         hpFrame.setY(screenH - 140);
     }
 

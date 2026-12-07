@@ -16,17 +16,12 @@ import java.util.Iterator;
 import java.util.List;
 
 public class ProjectilePlayerHandler {
-    public final List<Projectile> activeProjectiles;
+    public final ArrayList<Projectile> activeProjectiles;
     private Stage ingameStage;
-    private TextureRegion explosionRegion;
-    private final Explosion explosion;
 
-    public ProjectilePlayerHandler(Stage stage, TextureRegion region) {
+    public ProjectilePlayerHandler(Stage stage) {
         this.activeProjectiles = new ArrayList<>();
         ingameStage = stage;
-        explosionRegion = region;
-        explosion = new Explosion(explosionRegion);
-        ingameStage.addActor(explosion);
     }
     
     /**
@@ -36,24 +31,12 @@ public class ProjectilePlayerHandler {
      * 3. Xóa đạn dead/nổ ra khỏi danh sách (Clean up)
      */
     public void update(float dt, Terrain terrain, List<Player> characters, float grav) {
-        Iterator<Projectile> iterator = activeProjectiles.iterator();
-
-        while (iterator.hasNext()) {
-            Projectile projectile = iterator.next();
-            // 1. Đạn tự tính gia tốc, vận tốc, vị trí mới & thời gian sống
-            projectile.update(dt, grav);
-
-            // 2. Kiểm tra va chạm ngay tại vị trí vừa nhích đến
-            if (checkCollision(projectile, terrain, characters)) {
-                    projectile.destroyProjectile(); // Đã va chạm -> Kích hoạt nổ/hủy
-            }
-            
-
-            // 3. Nếu đạn đã nổ hoặc hết 7s sống -> Dọn dẹp lập tức khỏi danh sách
-            if (projectile.isDestroyed()) {
-                iterator.remove();
-            }
+        int size = activeProjectiles.size();
+        for(int i=0; i<size; i++){
+            activeProjectiles.get(i).update(dt, grav);
+            checkCollision(activeProjectiles.get(i), terrain, characters);
         }
+        activeProjectiles.removeIf(Projectile::isDestroyed);
     }
     
     public boolean checkCollision(Projectile projectile, Terrain terrain, List<Player> characters) {
@@ -63,6 +46,7 @@ public class ProjectilePlayerHandler {
         float bulletY = projectile.getPosition().y;
 
         if (bulletX < 0 || bulletX >= terrain.getMapWidth() || bulletY < 0) {
+            projectile.destroyProjectile();
             return true;
         }
 
@@ -88,14 +72,13 @@ public class ProjectilePlayerHandler {
     private void triggerExplosion(Projectile projectile, Terrain terrain, List<Player> characters) {
         float x = projectile.getPosition().x, y = projectile.getPosition().y;
         int explrad = projectile.getExplosionRadius();
-        explosion.explode(x, y, Math.max(explrad, 0.36f));
-        projectile.destroyProjectile();
+        projectile.destroyProjectile(ingameStage, activeProjectiles);
         // Đục hố địa hình
         terrain.destroyTerrain(x, y, explrad);
         
         // Gây sát thương AOE lan ra các nhân vật lân cận
         for (Character c : characters) {
-            if (c.getBounds().overlaps(explosion.blast)) {
+            if (c.getBounds().overlaps(projectile.getBlastHitbox())) {
                 c.takeDamage(projectile.getDamage(), projectile);
             }
         }
