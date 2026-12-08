@@ -35,7 +35,7 @@ public class MainMenuScreen extends ScreenAdapter{
     private Button playButton;
     private Skin playButtonSkin;
     private BitmapFont playerCountFont;
-    private TextureAtlas playerCountAtlas;
+    private TextureAtlas bigAtlas;
     private StretchViewport viewport;
     private Stage stage;
 
@@ -64,16 +64,14 @@ public class MainMenuScreen extends ScreenAdapter{
         playerCountFont = fontGenerator.generateFont(fontParameter);
         fontGenerator.dispose();
 
-        playerCountAtlas = new TextureAtlas("bigAtlas.atlas");
-        TextField.TextFieldStyle playerCountStyle = new TextField.TextFieldStyle();
-        playerCountStyle.font = playerCountFont;
-        playerCountStyle.fontColor = Color.WHITE;
-        playerCountStyle.background = new TextureRegionDrawable(playerCountAtlas.findRegion("testRec"));
-        TextureRegionDrawable playerCountCursor = new TextureRegionDrawable(playerCountAtlas.findRegion("power_bar"));
-        playerCountCursor.setMinWidth(2f);
-        playerCountStyle.cursor = playerCountCursor;
-        playerCountStyle.messageFontColor = Color.LIGHT_GRAY;
-        
+        bigAtlas = new TextureAtlas("bigAtlas.atlas");
+        TextField.TextFieldStyle playerCountStyle = new TextField.TextFieldStyle(playerCountFont, Color.BLACK,
+            new TextureRegionDrawable(bigAtlas.findRegion("cursorv1")), 
+            new TextureRegionDrawable(bigAtlas.findRegion("textfield_selection")),
+            new TextureRegionDrawable(bigAtlas.findRegion("textfield_background"))
+        );
+        playerCountStyle.cursor.setMinWidth(2);
+        playerCountStyle.messageFontColor = Color.GRAY;
         
         TextField playerCount = new TextField("", playerCountStyle);
         playerCount.setMessageText("Enter players (2 - 5)");
@@ -142,7 +140,7 @@ public class MainMenuScreen extends ScreenAdapter{
         menuScreenBackground.dispose();
         playButtonSkin.dispose();
         playerCountFont.dispose();
-        playerCountAtlas.dispose();
+        bigAtlas.dispose();
         stage.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
     }
