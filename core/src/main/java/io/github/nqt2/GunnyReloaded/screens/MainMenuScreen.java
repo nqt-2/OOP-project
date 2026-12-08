@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFont
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
@@ -71,9 +72,12 @@ public class MainMenuScreen extends ScreenAdapter{
         TextureRegionDrawable playerCountCursor = new TextureRegionDrawable(playerCountAtlas.findRegion("ThanhLuc"));
         playerCountCursor.setMinWidth(2f);
         playerCountStyle.cursor = playerCountCursor;
+        playerCountStyle.messageFontColor = Color.LIGHT_GRAY;
         
         
-        TextField playerCount = new TextField("Chimto", playerCountStyle);
+        TextField playerCount = new TextField("", playerCountStyle);
+        playerCount.setMessageText("Enter players (2 - 5)");
+        Label errorLabel = new Label("", new Label.LabelStyle(playerCountFont, Color.RED));
 
         table.add().width(10).height(260);
         table.row();
@@ -81,17 +85,23 @@ public class MainMenuScreen extends ScreenAdapter{
         table.row();
         table.add(playerCount).expandX().center().width(300).height(40).padTop(20);
         playerCount.setAlignment(1);
+        table.row();
+        table.add(errorLabel).expandX().center().height(36).padTop(10);
 
         //table.center();
         playButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
                 try {
-                    int pivot = Integer.parseInt(playerCount.getText());
-                    if (pivot < 2) throw new NumberFormatException();
+                    int pivot = Integer.parseInt(playerCount.getText().trim());
+                    if (pivot < 2 || pivot > 5) {
+                        errorLabel.setText("Player count must be between 2 and 5!");
+                        return;
+                    }
+                    errorLabel.setText("");
                     game.toGameScreen(pivot);
                 } catch (NumberFormatException e) {
-                    game.toGameScreen();
+                    errorLabel.setText("Please enter a valid number (2 - 5)!");
                 }
             }
         });
