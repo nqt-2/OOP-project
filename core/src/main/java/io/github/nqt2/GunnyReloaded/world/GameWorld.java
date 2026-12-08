@@ -58,15 +58,15 @@ public class GameWorld {
     }
 
     public GameWorld(TextureAtlas atlas, int playerNumber){
-        //terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
-        terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
+        terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
+        //terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
         ingameStage = new Stage();
 
         TextureAtlas tess;
         try{
             tess = new TextureAtlas("Player_Texture/playerAtlasv2.atlas");
         } catch (Exception e){
-            Gdx.app.log("gameworld line 54", "ngu");
+            Gdx.app.log("gameworld line 54", ""); 
             tess = null;
         }
         //player = new Player(1269, 500, 69, 69, 1000, tess);

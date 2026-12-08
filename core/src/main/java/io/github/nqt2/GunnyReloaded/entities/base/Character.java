@@ -374,7 +374,7 @@ public abstract class Character {
         if (allAnim != null) allAnim.dispose();
     }
 
-    // Getters & Setters deo' can` giai thich
+    // Getters & Setters 
     public void setPos(float x, float y){
         position.x = x;
         position.y = y;
