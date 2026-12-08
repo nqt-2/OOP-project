@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.Gdx;
 
 import io.github.nqt2.GunnyReloaded.entities.Clustering;
+import io.github.nqt2.GunnyReloaded.entities.Explosion;
 import io.github.nqt2.GunnyReloaded.entities.Player;
 import io.github.nqt2.GunnyReloaded.entities.Projectile;
 import io.github.nqt2.GunnyReloaded.entities.Weapon;

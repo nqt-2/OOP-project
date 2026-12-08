@@ -5,11 +5,16 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -28,13 +33,15 @@ public class MainMenuScreen extends ScreenAdapter{
     private Texture menuScreenBackground;
     private Button playButton;
     private Skin playButtonSkin;
+    private BitmapFont playerCountFont;
+    private TextureAtlas playerCountAtlas;
     private StretchViewport viewport;
     private Stage stage;
 
 
     public MainMenuScreen(Main game1){
         this.game = game1;
-        viewport = new StretchViewport(108, 72);
+        viewport = new StretchViewport(1080, 720);
         backgroundTexture = createBlurredTexture("Terrain_Texture/2 Background/Day/Background.png", 2);
         menuScreenBackground = new Texture("Game_Texture/GAME_TITLE.png");
         menuScreenBackground.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -48,16 +55,48 @@ public class MainMenuScreen extends ScreenAdapter{
 
         playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkinv2.json"));
         playButton = new Button(playButtonSkin);
+
+        FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(
+            Gdx.files.internal("Game_Texture/SourceSansPro-Regular.ttf"));
+        FreeTypeFontParameter fontParameter = new FreeTypeFontParameter();
+        fontParameter.size = 30;
+        playerCountFont = fontGenerator.generateFont(fontParameter);
+        fontGenerator.dispose();
+
+        playerCountAtlas = new TextureAtlas("bigAtlas.atlas");
+        TextField.TextFieldStyle playerCountStyle = new TextField.TextFieldStyle();
+        playerCountStyle.font = playerCountFont;
+        playerCountStyle.fontColor = Color.WHITE;
+        playerCountStyle.background = new TextureRegionDrawable(playerCountAtlas.findRegion("testRec"));
+        TextureRegionDrawable playerCountCursor = new TextureRegionDrawable(playerCountAtlas.findRegion("ThanhLuc"));
+        playerCountCursor.setMinWidth(2f);
+        playerCountStyle.cursor = playerCountCursor;
         
-        table.add(playButton).expand().center().width(24).height(13.2f);
+        
+        TextField playerCount = new TextField("Chimto", playerCountStyle);
+
+        table.add().width(10).height(260);
+        table.row();
+        table.add(playButton).expandX().center().width(240).height(132f);
+        table.row();
+        table.add(playerCount).expandX().center().width(300).height(40).padTop(20);
+        playerCount.setAlignment(1);
+
         //table.center();
         playButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
-                game.toGameScreen();  //ko tham so de dung ScreenViewport o GameScreen
+                try {
+                    int pivot = Integer.parseInt(playerCount.getText());
+                    if (pivot < 2) throw new NumberFormatException();
+                    game.toGameScreen(pivot);
+                } catch (NumberFormatException e) {
+                    game.toGameScreen();
+                }
             }
         });
-        table.setDebug(true);
+
+        //table.setDebug(true);
     }
 
     @Override 
@@ -92,6 +131,8 @@ public class MainMenuScreen extends ScreenAdapter{
         backgroundTexture.dispose();
         menuScreenBackground.dispose();
         playButtonSkin.dispose();
+        playerCountFont.dispose();
+        playerCountAtlas.dispose();
         stage.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
     }

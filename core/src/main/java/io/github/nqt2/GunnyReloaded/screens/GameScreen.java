@@ -4,6 +4,8 @@ import java.util.Locale;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -54,14 +56,16 @@ public class GameScreen extends ScreenAdapter {
     private UiComponent staminaBar;
     private UiComponent healthBar;
     private UiComponent hpFrame;
+    private Music ingameTheme;
+    private Sound win;
     
-    public GameScreen(Main tgame){
+    public GameScreen(Main tgame, int pc){
 //debug o? day (dang dung` cons nay`)
 
         game = tgame;
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld(bigAtlas, 5);
+        gameWorld = new GameWorld(bigAtlas, pc);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
@@ -115,13 +119,13 @@ public class GameScreen extends ScreenAdapter {
         chargeBar = new UiComponent(36, 36,0, 13.6f, bigAtlas.findRegion("ThanhLuc"));
         uiStage.addActor(chargeBar);
 
-        hpFrame = new UiComponent(0, screenH - 100, screenW*0.5f, 130, bigAtlas.findRegion("hp_frame"));
+        hpFrame = new UiComponent(0, screenH - 100, 1080*0.5f, 130, bigAtlas.findRegion("hp_frame"));
         uiStage.addActor(hpFrame);
 
-        healthBar = new UiComponent(screenW*0.5f*31/128f, screenH - 72.125f, screenW*0.5f*92f/128f, 20.3125f, bigAtlas.findRegion("hp_bar"));
+        healthBar = new UiComponent(1080*0.5f*31/128f, screenH - 72.125f, 1080*0.5f*92f/128f, 20.3125f, bigAtlas.findRegion("hp_bar"));
         uiStage.addActor(healthBar);
 
-        staminaBar = new UiComponent(screenW*0.5f*31/128f, screenH - 96.5f, screenW*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
+        staminaBar = new UiComponent(1080*0.5f*31/128f, screenH - 96.5f, 1080*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
         uiStage.addActor(staminaBar);
 
         table.add(playerLeft).expandX().top().right().spaceRight(5);
@@ -135,8 +139,12 @@ public class GameScreen extends ScreenAdapter {
         table.add(windLabel).top().right().colspan(table.getColumns()).padRight(10);
         table.row();
         table.add(endGame).expand().center().colspan(table.getColumns());
-        
         //table.setDebug(true);
+        ingameTheme = Gdx.audio.newMusic(Gdx.files.internal("MAIN_THEME.mp3"));
+        ingameTheme.setLooping(true);
+        ingameTheme.setVolume(0.8f);
+        ingameTheme.play();
+        win = Gdx.audio.newSound(Gdx.files.internal("win.mp3"));
         generator.dispose();
     }
 
@@ -196,6 +204,7 @@ public class GameScreen extends ScreenAdapter {
             if (!endGame.isVisible()){
                 endGame.setVisible(true);
                 endGame.setText("PLAYER " + gameWorld.getLastStandIndex() + " WIN");
+                win.play(1);
             }
             timeLabel.setText("END!");
         }
@@ -211,13 +220,19 @@ public class GameScreen extends ScreenAdapter {
         gameWorld.dispose();
         font.dispose();
         endGame.getStyle().font.dispose();
-        //if (bigAtlas != null) bigAtlas.dispose();
+        win.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "gamescreen disposed!");
     }
 
     @Override 
     public void show(){
         Gdx.input.setInputProcessor(uiStage);
+        ingameTheme.play();
+    }
+
+    @Override 
+    public void hide(){
+        ingameTheme.pause();
     }
 
 }

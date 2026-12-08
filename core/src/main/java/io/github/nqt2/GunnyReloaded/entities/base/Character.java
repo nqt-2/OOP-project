@@ -1,5 +1,8 @@
 package io.github.nqt2.GunnyReloaded.entities.base;
 
+import com.badlogic.gdx.Audio;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -53,6 +56,8 @@ public abstract class Character {
     protected Animation<TextureRegion> hitAnim;
     protected TextureAtlas allAnim;
     protected TextureRegion curFrame;
+    protected Sound hitSound;
+    protected Sound weaponEquipSound;
     public final float ACTUAL_WIDTH_RATIO = 12/32f, ACTUAL_HEIGHT_RATIO = 28/32f;
 
 
@@ -78,6 +83,8 @@ public abstract class Character {
         this.currentState = State.IDLE;
         curFrame = idleAnim.getKeyFrame(stateTime, true);
         knockback = new Vector2();
+        hitSound = Gdx.audio.newSound(Gdx.files.internal("HIT-SFX.mp3"));
+        weaponEquipSound = Gdx.audio.newSound(Gdx.files.internal("GUN_EQUIP.mp3"));
     }
 
     public Character(float startX, float startY, float width, float height, int maxHp, String atlasPath){
@@ -115,7 +122,7 @@ public abstract class Character {
         
         if (terrain.isSolid(bounds)) {
                 // Đẩy nhân vật lên khỏi bề mặt đất
-                while (terrain.isSolid(position.x, position.y) && position.y < terrain.getMapHeight()) {
+                while (terrain.isSolid(position.x + bounds.width/2, position.y) && position.y < terrain.getMapHeight()) {
                     position.y += 1f;
                 }
                 velocity.y = 0f;
@@ -314,6 +321,7 @@ public abstract class Character {
     public void takeDamage(int damage, Projectile projectile) {
         if (currentState == State.DEAD) return;
         
+        hitSound.play(2);
         this.currentHp = Math.max(-1, this.currentHp - damage);
         
         if (this.currentHp <= 0) {
@@ -372,6 +380,8 @@ public abstract class Character {
 
     public void dispose(){
         if (allAnim != null) allAnim.dispose();
+        if (hitSound != null) hitSound.dispose();
+        if (weaponEquipSound != null) weaponEquipSound.dispose();
     }
 
     // Getters & Setters 

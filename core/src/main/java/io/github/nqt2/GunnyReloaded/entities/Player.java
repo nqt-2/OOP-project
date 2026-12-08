@@ -84,6 +84,7 @@ public class Player extends Character {
             for (int i = 0; i < Math.min(weaponList.size(), 9); i++) {
                 if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)) {
                     setWeapon(weaponList.get(i));
+                    weaponEquipSound.play();
                     break;
                 }
             }
