@@ -68,7 +68,7 @@ public class MainMenuScreen extends ScreenAdapter{
         playerCountStyle.font = playerCountFont;
         playerCountStyle.fontColor = Color.WHITE;
         playerCountStyle.background = new TextureRegionDrawable(playerCountAtlas.findRegion("testRec"));
-        TextureRegionDrawable playerCountCursor = new TextureRegionDrawable(playerCountAtlas.findRegion("ThanhLuc"));
+        TextureRegionDrawable playerCountCursor = new TextureRegionDrawable(playerCountAtlas.findRegion("power_bar"));
         playerCountCursor.setMinWidth(2f);
         playerCountStyle.cursor = playerCountCursor;
         

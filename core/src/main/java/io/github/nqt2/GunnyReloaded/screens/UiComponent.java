@@ -72,4 +72,12 @@ public class UiComponent extends Actor{
         x = fromLeft;
         y = fromBot;
     }
+
+    public void setMaxWidth(float w){
+        maxWidth = w;
+    }
+
+    public void setX(float X){
+        x = X;
+    }
 }
