@@ -14,7 +14,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -22,6 +21,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import io.github.nqt2.GunnyReloaded.Main;
 import io.github.nqt2.GunnyReloaded.entities.Weapon;
 import io.github.nqt2.GunnyReloaded.world.GameWorld;
+import io.github.nqt2.GunnyReloaded.world.Terrain;
+
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
@@ -38,9 +39,9 @@ public class GameScreen extends ScreenAdapter {
 
     private Stage uiStage;
     private Table table;
-    private Skin returnButtonSkin;
+    //private Skin returnButtonSkin;
     private Button returnButton;
-    private Skin backButtonSkin;
+    //private Skin backButtonSkin;
     private Button backButton;
 
     private Label timeLabel;
@@ -60,14 +61,16 @@ public class GameScreen extends ScreenAdapter {
     private UiComponent hpFrame;
     private Music ingameTheme;
     private Sound win;
+    private Skin omniSkin;
     
-    public GameScreen(Main tgame, int pc){
+    public GameScreen(Main tgame, int pc, Terrain t){
 //debug o? day (dang dung` cons nay`)
 
         game = tgame;
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
         viewport = new ScreenViewport(); // Giữ nguyên pixel gốc 1:1, không phóng to thu nhỏ
-        gameWorld = new GameWorld(bigAtlas, pc);
+        if(t != null) gameWorld = new GameWorld(bigAtlas, pc, t);
+        else gameWorld = new GameWorld(bigAtlas, pc);
 
         //tách riêng viewport của game(viewport) và của ui(uiStage.getViewport())
         uiStage = new Stage(new ScreenViewport());
@@ -76,8 +79,9 @@ public class GameScreen extends ScreenAdapter {
         table.setFillParent(true);
         uiStage.addActor(table);
 
-        returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
-        returnButton = new Button(returnButtonSkin);
+        omniSkin = game.getMenuScreen().godSkin;
+        //returnButtonSkin = new Skin(Gdx.files.internal("Game_Texture/returnButtonSkin.json"));
+        returnButton = new Button(omniSkin, "return");
         returnButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
@@ -85,25 +89,33 @@ public class GameScreen extends ScreenAdapter {
             }
         });
 
-        backButtonSkin = new Skin(Gdx.files.internal("Game_Texture/backButtonSkin.json"));
+        /*backButtonSkin = new Skin(Gdx.files.internal("Game_Texture/backButtonSkin.json"));
         backButton = new Button(backButtonSkin);
         backButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
                 game.toMenu(gameWorld.endGame());//chi? reset khi gameover
             }
-        });
+        });*/
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Game_Texture/SourceSansPro-Regular.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = 30;
         parameter.color = Color.RED;
         font = generator.generateFont(parameter);
-        timeLabel = new Label("Time: null", new LabelStyle(font, Color.BLACK));
+        /*LabelStyle baseStyle = new LabelStyle(font, Color.BLACK);
+        baseStyle.background = new TextureRegionDrawable(bigAtlas.findRegion("textfield_background"));
+        baseStyle.background.setMinWidth(250);*/
+
+        timeLabel = new Label("Time: null", omniSkin);
         timeLabel.setFontScale(1);
-        playerLeft = new Label("Player left: ", new LabelStyle(font, Color.BLACK));
-        weaponLabel = new Label("Weapon: ", new LabelStyle(font, Color.BLACK));
-        windLabel = new Label("Wind: 0.0", new LabelStyle(font, Color.BLACK));
+        timeLabel.setAlignment(9);
+        //playerLeft = new Label("Player left: ", omniSkin);
+        weaponLabel = new Label("Weapon: ", omniSkin);
+        windLabel = new Label("Wind: 0.0", omniSkin);
+        windLabel.setAlignment(1);
+        weaponLabel.setAlignment(9);
+        
 
         screenW = uiStage.getViewport().getScreenWidth();
         screenH = uiStage.getViewport().getScreenHeight();
@@ -134,21 +146,25 @@ public class GameScreen extends ScreenAdapter {
         staminaBar = new UiComponent(1080*0.5f*31/128f, screenH - 96.5f, 1080*0.5f*63f/128f, 12.1875f, bigAtlas.findRegion("stamina_bar"));
         uiStage.addActor(staminaBar);
 
-        table.add(playerLeft).expandX().top().right().spaceRight(5);
-        table.add(timeLabel).top().right().spaceRight(5);
+        //table.add(playerLeft).expandX().top().right().spaceRight(5).width(300).height(40);
+        table.add().expandX();
         table.add(backButton).top().width(50).height(50).spaceRight(5);
         table.add(returnButton).top().right().width(50).height(50);
-        //table.getCell(timeLabel).right();
         table.row();
-        table.add(weaponLabel).top().right().colspan(table.getColumns()).padRight(10);
+        table.add(timeLabel).expandX().center().right().spaceRight(35).width(350).height(40);
         table.row();
-        table.add(windLabel).top().right().colspan(table.getColumns()).padRight(10);
+        table.add(weaponLabel).top().right().spaceRight(35).width(350).height(40);
         table.row();
+        table.add().width(40);
+        table.row();
+        table.add(windLabel).center().colspan(table.getColumns()).spaceRight(10).width(170).height(40);
+        table.row();
+        
         table.add(endGame).expand().center().colspan(table.getColumns());
-        //table.setDebug(true);
+        table.setDebug(true);
         ingameTheme = Gdx.audio.newMusic(Gdx.files.internal("MAIN_THEME.mp3"));
         ingameTheme.setLooping(true);
-        ingameTheme.setVolume(0.8f);
+        ingameTheme.setVolume(0.5f);
         ingameTheme.play();
         win = Gdx.audio.newSound(Gdx.files.internal("win.mp3"));
         generator.dispose();
@@ -219,15 +235,16 @@ public class GameScreen extends ScreenAdapter {
             }
             timeLabel.setText("END!");
         }
-        playerLeft.setText("Player Left: " + gameWorld.playerLeft());
+        //playerLeft.setText("Player Left: " + gameWorld.playerLeft());
         uiStage.draw();
     }
 
     @Override 
     public void dispose(){
         uiStage.dispose();
-        returnButtonSkin.dispose();
-        backButtonSkin.dispose();
+        //returnButtonSkin.dispose();
+        //backButtonSkin.dispose();
+        //omniSkin.dispose();
         gameWorld.dispose();
         font.dispose();
         endGame.getStyle().font.dispose();

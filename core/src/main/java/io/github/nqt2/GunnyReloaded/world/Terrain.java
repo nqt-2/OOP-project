@@ -22,6 +22,27 @@ public class Terrain {
         this(mapAssetPath, null, backgroundAssetPath);
     }
 
+    public Terrain(Pixmap map, Pixmap decor, Texture background){
+        this.pixmap = map;
+        this.pixmap.setBlending(Pixmap.Blending.None);
+        this.mapWidth = pixmap.getWidth();
+        this.mapHeight = pixmap.getHeight();
+        this.terrainTexture = new Texture(pixmap);
+
+        // 2. Khởi tạo ảnh trang trí (nếu có)
+        if (decor != null) {
+            this.decorPixmap = decor;
+            this.decorPixmap.setBlending(Pixmap.Blending.None);
+            this.decorTexture = new Texture(decorPixmap);
+        }
+        
+        // 3. Khởi tạo ảnh nền phía sau
+        this.backgroundTexture = background;
+        
+        // 4. Tạo collision mask ban đầu
+        generateCollisionMask();
+    }
+
     public Terrain(String mapAssetPath, String decorAssetPath, String backgroundAssetPath) {
         // 1. Khởi tạo ảnh địa hình và thông số kích thước
         this.pixmap = new Pixmap(Gdx.files.internal(mapAssetPath));

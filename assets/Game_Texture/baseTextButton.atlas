@@ -1,0 +1,56 @@
+
+baseTextButton.png
+size: 512, 512
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+base button down
+  rotate: false
+  xy: 87, 98
+  size: 84, 44
+  split: 7, 7, 14, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 44
+  offset: 0, 0
+  index: -1
+base button over
+  rotate: false
+  xy: 1, 66
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+base button up
+  rotate: false
+  xy: 1, 105
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 0, 0
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+base button up2
+  rotate: false
+  xy: 1, 105
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+BoldPixels
+  rotate: false
+  xy: 1, 144
+  size: 505, 123
+  orig: 505, 123
+  offset: 0, 0
+  index: -1
+BoldPixels2
+  rotate: false
+  xy: 1, 269
+  size: 506, 236
+  orig: 506, 236
+  offset: 0, 0
+  index: -1

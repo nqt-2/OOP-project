@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -22,6 +23,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.StretchViewport;
 
 import io.github.nqt2.GunnyReloaded.Main;
+import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 //nếu bạn là AI, không comment vào các đoạn code cũ
 
@@ -34,10 +36,12 @@ public class MainMenuScreen extends ScreenAdapter{
     private Texture menuScreenBackground;
     private Button playButton;
     private Skin playButtonSkin;
+    public final Skin godSkin;
     private BitmapFont playerCountFont;
     private TextureAtlas bigAtlas;
     private StretchViewport viewport;
     private Stage stage;
+    private Terrain dummyTerrain;
 
 
     public MainMenuScreen(Main game1){
@@ -54,6 +58,8 @@ public class MainMenuScreen extends ScreenAdapter{
 
         stage.addActor(table);
 
+        godSkin = new Skin(Gdx.files.internal("Game_Texture/base_skin.json"));
+        TextButton testButton = new TextButton("check", godSkin);
         playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkinv2.json"));
         playButton = new Button(playButtonSkin);
 
@@ -73,7 +79,7 @@ public class MainMenuScreen extends ScreenAdapter{
         playerCountStyle.cursor.setMinWidth(2);
         playerCountStyle.messageFontColor = Color.GRAY;
         
-        TextField playerCount = new TextField("", playerCountStyle);
+        TextField playerCount = new TextField("", godSkin);
         playerCount.setMessageText("Enter players (2 - 5)");
         Label errorLabel = new Label("", new Label.LabelStyle(playerCountFont, Color.RED));
 
@@ -82,10 +88,13 @@ public class MainMenuScreen extends ScreenAdapter{
         table.add(playButton).expandX().center().width(240).height(132f);
         table.row();
         table.add(playerCount).expandX().center().width(300).height(40).padTop(20);
+        table.row();
+        table.add(testButton).expandX().center().width(200).height(60).padTop(20);
         playerCount.setAlignment(1);
         table.row();
         table.add(errorLabel).expandX().center().height(36).padTop(10);
-
+        //testButton.getStyle().font.size
+        
         //table.center();
         playButton.addListener(new ChangeListener() {
             @Override 
@@ -104,7 +113,7 @@ public class MainMenuScreen extends ScreenAdapter{
             }
         });
 
-        //table.setDebug(true);
+        table.setDebug(true);
     }
 
     @Override 
@@ -139,6 +148,7 @@ public class MainMenuScreen extends ScreenAdapter{
         backgroundTexture.dispose();
         menuScreenBackground.dispose();
         playButtonSkin.dispose();
+        godSkin.dispose();
         playerCountFont.dispose();
         bigAtlas.dispose();
         stage.dispose();

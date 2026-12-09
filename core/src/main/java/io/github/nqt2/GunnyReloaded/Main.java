@@ -2,11 +2,14 @@ package io.github.nqt2.GunnyReloaded;
 
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import io.github.nqt2.GunnyReloaded.entities.Explosion;
 import io.github.nqt2.GunnyReloaded.screens.GameScreen;
 import io.github.nqt2.GunnyReloaded.screens.MainMenuScreen;
+import io.github.nqt2.GunnyReloaded.world.Terrain;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {
@@ -38,14 +41,18 @@ public class Main extends Game {
         return batch;
     }
 
-    public boolean toGameScreen(int playerCount){
+    public boolean toGameScreen(int playerCount, Terrain t){
         boolean creatednew = false;
         if (gameScreen == null){
-            gameScreen = new GameScreen(this, playerCount);
+            gameScreen = new GameScreen(this, playerCount, t);
             creatednew = true;
         }
         setScreen(gameScreen);
         return creatednew;
+    }
+
+    public boolean toGameScreen(int pc){
+        return toGameScreen(pc, null);
     }
 
     public boolean toGameScreen(){
@@ -59,4 +66,6 @@ public class Main extends Game {
             gameScreen = null;
         }
     }
+
+    public MainMenuScreen getMenuScreen(){return menuScreen;}
 }

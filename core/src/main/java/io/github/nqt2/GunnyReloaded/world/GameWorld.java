@@ -55,11 +55,15 @@ public class GameWorld {
     }
 
     public GameWorld(TextureAtlas atlas){
-        this(atlas, 1);
+        this(atlas, 2, new Terrain("tilesets_tilemaps/map2.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png"));
     }
 
     public GameWorld(TextureAtlas atlas, int playerNumber){
-        terrain = new Terrain("tilesets_tilemaps/map1.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
+        this(atlas, playerNumber, new Terrain("tilesets_tilemaps/map2.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png"));
+    }
+
+    public GameWorld(TextureAtlas atlas, int playerNumber, Terrain terra){
+        terrain = new Terrain("tilesets_tilemaps/map2.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
         //terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
         ingameStage = new Stage();
 

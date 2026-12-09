@@ -1,0 +1,148 @@
+{
+"com.badlogic.gdx.graphics.g2d.BitmapFont": {
+	"BoldPixels": {
+		"file": "BoldPixels.fnt",
+		"scaledSize": 30,
+		"markupEnabled": false,
+		"flip": false
+	},
+	"BoldPixels2": {
+		"file": "BoldPixels2.fnt",
+		"scaledSize": -1,
+		"markupEnabled": false,
+		"flip": false
+	},
+	"BoldPixelsBlack": {
+		"file": "BoldPixelsBlack.fnt",
+		"scaledSize": -1,
+		"markupEnabled": false,
+		"flip": false
+	},
+	"BoldPixelsBlack32": {
+		"file": "BoldPixelsBlack32.fnt",
+		"scaledSize": -1,
+		"markupEnabled": false,
+		"flip": false
+	},
+	"BoldPixelsGray": {
+		"file": "BoldPixelsGray.fnt",
+		"scaledSize": -1,
+		"markupEnabled": false,
+		"flip": false
+	}
+},
+"com.badlogic.gdx.graphics.Color": {
+	"border_from_button": {
+		"r": 0.4745098,
+		"g": 0.11372549,
+		"b": 0.03137255,
+		"a": 1
+	},
+	"button_shadow": {
+		"r": 0.2627451,
+		"g": 0.18431373,
+		"b": 0.18431373,
+		"a": 1
+	},
+	"black": {
+		"r": 0,
+		"g": 0,
+		"b": 0,
+		"a": 1
+	},
+	"RGBA_173_167_167_255": {
+		"r": 0.6784314,
+		"g": 0.654902,
+		"b": 0.654902,
+		"a": 1
+	},
+	"RGBA_195_4_4_255": {
+		"r": 0.7647059,
+		"g": 0.015686275,
+		"b": 0.015686275,
+		"a": 1
+	},
+	"RGBA_211_29_35_255": {
+		"r": 0.827451,
+		"g": 0.11372549,
+		"b": 0.13725491,
+		"a": 1
+	},
+	"RGBA_223_2_2_255": {
+		"r": 0.6,
+		"g": 0.03137255,
+		"b": 0.03137255,
+		"a": 1
+	},
+	"RGBA_255_52_52_255": {
+		"r": 1,
+		"g": 0.20392157,
+		"b": 0.20392157,
+		"a": 1
+	},
+	"RGBA_255_75_75_255": {
+		"r": 1,
+		"g": 0.29411766,
+		"b": 0.29411766,
+		"a": 1
+	},
+	"white": {
+		"r": 1,
+		"g": 1,
+		"b": 1,
+		"a": 1
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.Skin$TintedDrawable": {
+	"testipixel": {
+		"name": "white-pixel",
+		"color": "black"
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle": {
+	"return": {
+		"up": "return button upv2",
+		"down": "return button downv2",
+		"over": "return button over2"
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.ImageButton$ImageButtonStyle": {
+	"default": {
+		"imageUp": "base button up",
+		"imageDown": "base button down"
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle": {
+	"default": {
+		"font": "BoldPixelsBlack32"
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle": {
+	"default": {
+		"font": "BoldPixels2",
+		"downFontColor": "RGBA_195_4_4_255",
+		"overFontColor": "RGBA_255_52_52_255",
+		"focusedFontColor": "RGBA_255_75_75_255",
+		"up": "base button up2",
+		"down": "base button down",
+		"over": "base button over",
+		"pressedOffsetY": -3
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.TextField$TextFieldStyle": {
+	"default": {
+		"font": "BoldPixelsBlack",
+		"fontColor": "black",
+		"background": "background2",
+		"cursor": "testipixel",
+		"selection": "textfield_selection",
+		"messageFont": "BoldPixelsGray",
+		"messageFontColor": "RGBA_173_167_167_255"
+	}
+},
+"com.badlogic.gdx.scenes.scene2d.ui.TextTooltip$TextTooltipStyle": {
+	"default": {
+		"label": "default"
+	}
+}
+}

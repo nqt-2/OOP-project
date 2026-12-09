@@ -1,0 +1,144 @@
+
+base_skin.png
+size: 1024, 1024
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+white-pixel
+  rotate: false
+  xy: 602, 759
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1
+background
+  rotate: false
+  xy: 1, 37
+  size: 90, 27
+  split: 5, 5, 5, 5
+  orig: 90, 27
+  offset: 0, 0
+  index: -1
+background2
+  rotate: false
+  xy: 509, 733
+  size: 91, 27
+  split: 5, 5, 5, 5
+  orig: 91, 27
+  offset: 0, 0
+  index: -1
+base button down
+  rotate: false
+  xy: 509, 687
+  size: 84, 44
+  split: 7, 7, 14, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 44
+  offset: 0, 0
+  index: -1
+base button over
+  rotate: false
+  xy: 787, 926
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+base button up
+  rotate: false
+  xy: 669, 882
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 0, 0
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+base button up2
+  rotate: false
+  xy: 669, 882
+  size: 84, 37
+  split: 7, 7, 7, 13
+  pad: 7, 6, 4, 9
+  orig: 84, 37
+  offset: 0, 0
+  index: -1
+BoldPixels
+  rotate: false
+  xy: 1, 399
+  size: 505, 123
+  orig: 505, 123
+  offset: 0, 0
+  index: -1
+BoldPixels2
+  rotate: false
+  xy: 1, 524
+  size: 506, 236
+  orig: 506, 236
+  offset: 0, 0
+  index: -1
+BoldPixelsBlack
+  rotate: false
+  xy: 1, 286
+  size: 505, 111
+  orig: 505, 111
+  offset: 0, 0
+  index: -1
+BoldPixelsBlack32
+  rotate: false
+  xy: 1, 66
+  size: 503, 105
+  orig: 503, 105
+  offset: 0, 0
+  index: -1
+BoldPixelsGray
+  rotate: false
+  xy: 1, 173
+  size: 505, 111
+  orig: 505, 111
+  offset: 0, 0
+  index: -1
+cursorv1
+  rotate: false
+  xy: 509, 542
+  size: 7, 100
+  orig: 7, 100
+  offset: 0, 0
+  index: -1
+return button downv2
+  rotate: false
+  xy: 509, 644
+  size: 32, 41
+  orig: 32, 41
+  offset: 0, 0
+  index: -1
+return button over2
+  rotate: false
+  xy: 1, 1
+  size: 32, 34
+  orig: 32, 34
+  offset: 0, 0
+  index: -1
+return button upv2
+  rotate: false
+  xy: 669, 846
+  size: 32, 34
+  orig: 32, 34
+  offset: 0, 0
+  index: -1
+textfield_background
+  rotate: false
+  xy: 1, 762
+  size: 666, 201
+  split: 37, 43, 37, 41
+  pad: 34, 38, 36, 35
+  orig: 666, 201
+  offset: 0, 0
+  index: -1
+textfield_selection
+  rotate: false
+  xy: 669, 921
+  size: 116, 42
+  orig: 116, 42
+  offset: 0, 0
+  index: -1
