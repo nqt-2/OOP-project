@@ -161,13 +161,15 @@ public class GameScreen extends ScreenAdapter {
         table.row();
         
         table.add(endGame).expand().center().colspan(table.getColumns());
-        table.setDebug(true);
+
         ingameTheme = Gdx.audio.newMusic(Gdx.files.internal("MAIN_THEME.mp3"));
         ingameTheme.setLooping(true);
         ingameTheme.setVolume(0.5f);
         ingameTheme.play();
         win = Gdx.audio.newSound(Gdx.files.internal("win.mp3"));
         generator.dispose();
+
+        //table.setDebug(true);
     }
 
     @Override 

@@ -63,7 +63,7 @@ public class GameWorld {
     }
 
     public GameWorld(TextureAtlas atlas, int playerNumber, Terrain terra){
-        terrain = new Terrain("tilesets_tilemaps/map2.png", "tilesets_tilemaps/map1_decor.png", "Terrain_Texture/2 Background/Day/Background.png");
+        terrain = terra;
         //terrain = new Terrain("test_mapv4.png", "Terrain_Texture/2 Background/Day/Background.png");
         ingameStage = new Stage();
 

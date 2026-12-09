@@ -1,5 +1,10 @@
 package io.github.nqt2.GunnyReloaded.screens;
 
+import java.io.File;
+
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
@@ -42,6 +47,11 @@ public class MainMenuScreen extends ScreenAdapter{
     private StretchViewport viewport;
     private Stage stage;
     private Terrain dummyTerrain;
+    private Pixmap dummyMap;
+    private Texture background;
+    private Texture mapPreviewTexture;
+    private Texture backgroundPreviewTexture;
+    private boolean terrainTransferred;
 
 
     public MainMenuScreen(Main game1){
@@ -59,7 +69,9 @@ public class MainMenuScreen extends ScreenAdapter{
         stage.addActor(table);
 
         godSkin = new Skin(Gdx.files.internal("Game_Texture/base_skin.json"));
-        TextButton testButton = new TextButton("check", godSkin);
+        TextButton mapButton = new TextButton("Choose map (PNG)", godSkin);
+        TextButton backgroundButton = new TextButton("Choose background", godSkin);
+        TextButton confirmButton = new TextButton("Use selected terrain", godSkin);
         playButtonSkin = new Skin(Gdx.files.internal("Game_Texture/playButtonSkinv2.json"));
         playButton = new Button(playButtonSkin);
 
@@ -71,31 +83,27 @@ public class MainMenuScreen extends ScreenAdapter{
         fontGenerator.dispose();
 
         bigAtlas = new TextureAtlas("bigAtlas.atlas");
-        TextField.TextFieldStyle playerCountStyle = new TextField.TextFieldStyle(playerCountFont, Color.BLACK,
-            new TextureRegionDrawable(bigAtlas.findRegion("cursorv1")), 
-            new TextureRegionDrawable(bigAtlas.findRegion("textfield_selection")),
-            new TextureRegionDrawable(bigAtlas.findRegion("textfield_background"))
-        );
-        playerCountStyle.cursor.setMinWidth(2);
-        playerCountStyle.messageFontColor = Color.GRAY;
+        
         
         TextField playerCount = new TextField("", godSkin);
         playerCount.setMessageText("Enter players (2 - 5)");
         Label errorLabel = new Label("", new Label.LabelStyle(playerCountFont, Color.RED));
 
-        table.add().width(10).height(260);
-        table.row();
         table.add(playButton).expandX().center().width(240).height(132f);
         table.row();
         table.add(playerCount).expandX().center().width(300).height(40).padTop(20);
         table.row();
-        table.add(testButton).expandX().center().width(200).height(60).padTop(20);
+        table.add(mapButton).expandX().left().width(460).height(60).padTop(20).padLeft(69);
         playerCount.setAlignment(1);
         table.row();
-        table.add(errorLabel).expandX().center().height(36).padTop(10);
-        //testButton.getStyle().font.size
+        table.add(backgroundButton).expandX().left().width(460).height(48).padTop(20).padLeft(69);
+        table.row();
+        table.add(confirmButton).expandX().left().width(460).height(48).padTop(20).padLeft(69);
+        table.row();
+        table.add(errorLabel).expandX().center().height(36).padTop(10).padBottom(20);
+        //mapButton.getStyle().font.size
         
-        //table.center();
+        table.bottom();
         playButton.addListener(new ChangeListener() {
             @Override 
             public void changed(ChangeEvent event, Actor actor){
@@ -113,7 +121,93 @@ public class MainMenuScreen extends ScreenAdapter{
             }
         });
 
-        table.setDebug(true);
+        mapButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                File selectedFile = chooseImageFile(true);
+                if (selectedFile == null) return;
+
+                Pixmap loadedMap = null;
+                Texture loadedPreview = null;
+                try {
+                    loadedMap = new Pixmap(Gdx.files.absolute(selectedFile.getAbsolutePath()));
+                    loadedPreview = new Texture(loadedMap);
+                    loadedPreview.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+                } catch (RuntimeException e) {
+                    if (loadedMap != null) loadedMap.dispose();
+                    if (loadedPreview != null) loadedPreview.dispose();
+                    Gdx.app.error("MainMenuScreen", "Could not load map PNG.", e);
+                    errorLabel.setText("Could not load map PNG.");
+                    return;
+                }
+
+                if (dummyMap != null) dummyMap.dispose();
+                if (mapPreviewTexture != null) mapPreviewTexture.dispose();
+                dummyMap = loadedMap;
+                mapPreviewTexture = loadedPreview;
+                errorLabel.setText("");
+            }
+        });
+
+        backgroundButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                File selectedFile = chooseImageFile(false);
+                if (selectedFile == null) return;
+
+                Texture loadedBackground = null;
+                Texture loadedPreview = null;
+                try {
+                    com.badlogic.gdx.files.FileHandle file = Gdx.files.absolute(selectedFile.getAbsolutePath());
+                    loadedBackground = new Texture(file);
+                    loadedPreview = new Texture(file);
+                    loadedPreview.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+                } catch (RuntimeException e) {
+                    if (loadedBackground != null) loadedBackground.dispose();
+                    if (loadedPreview != null) loadedPreview.dispose();
+                    Gdx.app.error("MainMenuScreen", "Could not load background image.", e);
+                    errorLabel.setText("Could not load background image.");
+                    return;
+                }
+
+                if (background != null) background.dispose();
+                if (backgroundPreviewTexture != null) backgroundPreviewTexture.dispose();
+                background = loadedBackground;
+                backgroundPreviewTexture = loadedPreview;
+                errorLabel.setText("");
+            }
+        });
+
+        confirmButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (dummyMap == null || background == null) {
+                    errorLabel.setText("Choose both a map PNG and a background image.");
+                    return;
+                }
+
+                int pivot;
+                try {
+                    pivot = Integer.parseInt(playerCount.getText().trim());
+                } catch (NumberFormatException e) {
+                    errorLabel.setText("Please enter a valid number (2 - 5)!");
+                    return;
+                }
+                if (pivot < 2 || pivot > 5) {
+                    errorLabel.setText("Player count must be between 2 and 5!");
+                    return;
+                }
+
+                dummyTerrain = new Terrain(dummyMap, null, background);
+                dummyMap = null; mapPreviewTexture = null;
+                background = null; backgroundPreviewTexture = null;
+                game.toGameScreen(pivot, dummyTerrain);
+                terrainTransferred = true;
+                errorLabel.setText("");
+            }
+        });
+
+        //table.setDebug(true);
     }
 
     @Override 
@@ -131,10 +225,20 @@ public class MainMenuScreen extends ScreenAdapter{
         float titleWidth = viewport.getWorldWidth() * 0.90f;
         float titleHeight = titleWidth * menuScreenBackground.getHeight() / menuScreenBackground.getWidth();
         float titleX = (viewport.getWorldWidth() - titleWidth) / 2f;
-        float titleY = viewport.getWorldHeight() - titleHeight + 8f;
+        float titleY = viewport.getWorldHeight() - titleHeight - 15f;
 
         game.getbatch().begin();
         game.getbatch().draw(backgroundTexture, 0, 0, viewport.getWorldWidth(), viewport.getWorldHeight());
+        float previewX = viewport.getWorldWidth() * 0.67f;
+        float previewY = viewport.getWorldHeight() * 0.15f;
+        float previewWidth = viewport.getWorldWidth() * 0.29f;
+        float previewHeight = viewport.getWorldHeight() * 0.34f;
+        if (backgroundPreviewTexture != null) {
+            drawPreview(backgroundPreviewTexture, previewX, previewY, previewWidth, previewHeight);
+        }
+        if (mapPreviewTexture != null) {
+            drawPreview(mapPreviewTexture, previewX, previewY, previewWidth, previewHeight);
+        }
         game.getbatch().draw(menuScreenBackground, titleX, titleY, titleWidth, titleHeight);
         
         game.getbatch().end();
@@ -152,7 +256,33 @@ public class MainMenuScreen extends ScreenAdapter{
         playerCountFont.dispose();
         bigAtlas.dispose();
         stage.dispose();
+        if (dummyMap != null) dummyMap.dispose();
+        if (background != null) background.dispose();
+        if (mapPreviewTexture != null) mapPreviewTexture.dispose();
+        if (backgroundPreviewTexture != null) backgroundPreviewTexture.dispose();
+        if (dummyTerrain != null && !terrainTransferred) dummyTerrain.dispose();
         Gdx.app.log(this.getClass().getSimpleName(), "menuscreen disposed!");
+    }
+
+    private File chooseImageFile(boolean pngOnly) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle(pngOnly ? "Choose map PNG" : "Choose background image");
+        chooser.setAcceptAllFileFilterUsed(false);
+        if (pngOnly) {
+            chooser.setFileFilter(new FileNameExtensionFilter("PNG images (*.png)", "png"));
+        } else {
+            chooser.setFileFilter(new FileNameExtensionFilter(
+                "Images (*.png, *.jpg, *.jpeg, *.bmp, *.tga)", "png", "jpg", "jpeg", "bmp", "tga"));
+        }
+        return chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile() : null;
+    }
+
+    private void drawPreview(Texture texture, float x, float y, float width, float height) {
+        float scale = Math.min(width / texture.getWidth(), height / texture.getHeight());
+        float drawWidth = texture.getWidth() * scale;
+        float drawHeight = texture.getHeight() * scale;
+        game.getbatch().draw(texture, x + (width - drawWidth) / 2f, y + (height - drawHeight) / 2f,
+            drawWidth, drawHeight);
     }
 
     private Texture createBlurredTexture(String path, int blurPasses){
